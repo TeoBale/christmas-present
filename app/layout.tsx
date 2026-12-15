@@ -1,10 +1,16 @@
-import { Geist_Mono, Inter } from "next/font/google"
+import { Caveat, Fraunces, Geist_Mono, Inter } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
+const handwriting = Caveat({
+  subsets: ["latin"],
+  weight: "700",
+  variable: "--font-handwriting",
+})
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
@@ -18,9 +24,16 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="it"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable)}
+      className={cn(
+        "antialiased",
+        fontMono.variable,
+        "font-sans",
+        inter.variable,
+        display.variable,
+        handwriting.variable
+      )}
     >
       <body>
         <ThemeProvider>{children}</ThemeProvider>
@@ -28,3 +41,10 @@ export default function RootLayout({
     </html>
   )
 }
+
+const display = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-display",
+  weight: "600",
+})
+export const metadata = { title: "Buon Natale, Pythonik!" }

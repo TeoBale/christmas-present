@@ -1,3 +1,4 @@
+.loading,
 .stage {
   position: relative;
   isolation: isolate;
@@ -142,7 +143,6 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 12px;
   padding-bottom: 5vh;
   font-size: 16px;
   font-weight: 600;
@@ -151,7 +151,15 @@
 .advance:disabled {
   visibility: hidden;
 }
-.advance span {
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.advance:enabled .prompt {
+  animation: arrive 0.45s ease-out both;
+}
+.prompt span {
   font-weight: 400;
   opacity: 0.72;
 }
@@ -228,7 +236,6 @@
 }
 .stage .title {
   font-size: min(3.1vw, 6vh);
-  padding-bottom: 5vh;
 }
 .title > * {
   display: block;
@@ -252,20 +259,11 @@
   rotate: -5deg;
   animation: arrive 0.48s 1.8s cubic-bezier(0.2, 1.52, 0.42, 1) both;
 }
-.lights {
-  width: 3.7em;
-  margin-bottom: -0.08em;
-}
-.lights ellipse:first-of-type {
-  animation: glow 1.6s ease-in-out infinite alternate;
-}
-@keyframes glow {
-  from {
-    filter: drop-shadow(0 1px 2px currentColor);
-  }
-  to {
-    filter: drop-shadow(0 1px 7px currentColor) brightness(1.22);
-  }
+.party {
+  width: auto;
+  height: min(29vh, 23vw);
+  margin: 3vh auto 5vh;
+  animation: arrive 0.55s 2.15s cubic-bezier(0.2, 1.52, 0.42, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .ornaments > g,
@@ -275,7 +273,8 @@
   }
   .title > *,
   .title .edition,
-  .lights ellipse:first-of-type,
+  .party,
+  .advance:enabled .prompt,
   .scene span,
   .art,
   .art img,
@@ -283,4 +282,24 @@
   .sky::before {
     animation: none;
   }
+}
+
+.stage[data-time="mattina"] {
+  background: linear-gradient(#cce7eb, #fff6e2 68%);
+}
+.stage[data-time="pranzo"] {
+  background: linear-gradient(#ffebc1, #fff5df 70%);
+}
+.stage[data-time="tramonto"] {
+  background: linear-gradient(#d49ba0, #ffce9c 56%, #fff0d6);
+}
+
+.desktop[data-landscape="true"] {
+  --view: clamp(36vw, calc(100vw - 600px), 50vw);
+  background: #fffcf3;
+  padding-left: var(--view);
+  grid-template-columns: minmax(0, 1fr);
+}
+.desktop[data-landscape="true"] .advance {
+  padding-left: var(--view);
 }

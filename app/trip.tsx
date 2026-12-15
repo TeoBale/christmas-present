@@ -1,0 +1,117 @@
+import Image from "next/image"
+import { useState, type FormEvent } from "react"
+import { ExternalLink, CornerDownLeft } from "lucide-react"
+import { Input, InputGroup } from "@ui-sdk/react/input"
+import { Field, FieldLabel } from "@ui-sdk/react/field"
+import { Button } from "@/components/ui/button"
+import { stops } from "./problems"
+import { Sunset } from "./sunset"
+import s from "./trip.module.css"
+
+export function Story({ step, note }: { step: number; note: string }) {
+  const stop = note ? stops[step].closing : stops[step]
+  return (
+    <section className={s.story} data-panel={step < 2}>
+      {note && <div className={s.receipt}>✓ {note}</div>}
+      <Image
+        unoptimized
+        priority
+        src={"/stickers/" + stop.sticker + ".avif"}
+        width={280}
+        height={220}
+        alt=""
+        draggable={false}
+      />
+      <h1>{stop.title}</h1>
+      <p>{stop.story}</p>
+    </section>
+  )
+}
+
+export function Problem({
+  step,
+  onSolved,
+}: {
+  step: number
+  onSolved: (note: string) => void
+}) {
+  const stop = stops[step]
+  const [error, setError] = useState("")
+  const [busy, setBusy] = useState(false)
+  async function check(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (busy) return
+    const answer = String(new FormData(e.currentTarget).get("answer")).trim()
+    if (!/^\d{1,12}$/.test(answer)) {
+      setError("Scrivi un numero intero senza separatori.")
+      return
+    }
+    setBusy(true)
+    try {
+      const response = await fetch("/api/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ step, answer }),
+      })
+      if (!response.ok) throw Error()
+      const result = await response.json()
+      if (result.correct) onSolved(result.note)
+      else setError("Non mi tornano i conti. Riproviamo?")
+    } catch {
+      setError("Non riesco a verificare la risposta. Riprova tra poco.")
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <article className={s.book} data-panel={step < 2}>
+      <section>
+        <div className={s.stamp}>
+          Venezia &nbsp; / &nbsp; {stop.time} &nbsp; · &nbsp;{" "}
+          {String(step + 1).padStart(2, "0")}
+        </div>
+        <h1>{stop.title}</h1>
+        <p className={s.intro}>{stop.intro}</p>
+        {stop.rules}
+      </section>
+      <section>
+        <h2>Esempio</h2>
+        {stop.file === "tramonto" && <Sunset />}
+        <pre>{stop.example}</pre>
+        <p>
+          {stop.explanation} <b>Risposta: {stop.sample}</b>
+        </p>
+        <a
+          href={"/inputs/" + stop.file + ".txt"}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <ExternalLink size={17} />
+          Apri {stop.file}.txt in una nuova scheda
+        </a>
+        <form onSubmit={check}>
+          <Field>
+            <FieldLabel>{stop.question}</FieldLabel>
+            <div className={s.row}>
+              <InputGroup>
+                <Input
+                  name="answer"
+                  placeholder="Risposta"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  required
+                  onChange={() => setError("")}
+                />
+              </InputGroup>
+              <Button size="lg" type="submit" disabled={busy}>
+                {busy ? "Verifico…" : "Verifica"}
+                <CornerDownLeft data-icon="inline-end" />
+              </Button>
+            </div>
+          </Field>
+          <span role="alert">{error}</span>
+        </form>
+      </section>
+    </article>
+  )
+}

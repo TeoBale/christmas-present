@@ -1,0 +1,231 @@
+.story {
+  width: min(820px, 86vw);
+  padding: 4vh 0 12vh;
+  animation: enter 0.5s both;
+}
+.story img {
+  margin: 2vh auto 4vh;
+  height: min(29vh, 260px);
+  width: 100%;
+  object-fit: contain;
+}
+.story h1 {
+  font-size: min(5.3vw, 8vh);
+}
+.story p {
+  font-size: clamp(18px, 1.6vw, 25px);
+  line-height: 1.55;
+  text-wrap: balance;
+  animation: enter 0.5s 0.35s both;
+}
+.receipt,
+.stamp {
+  font: 600 14px/1.6 var(--font-mono);
+  letter-spacing: 0.03em;
+}
+.receipt {
+  display: inline-block;
+  background: #fffaf0;
+  padding: 9px 16px;
+  rotate: -1deg;
+  box-shadow: 0 3px 6px #50251012;
+}
+.book {
+  --primary: #204e42;
+  --primary-foreground: #fffaf2;
+  color-scheme: light;
+  margin: 5vh auto;
+  width: min(1130px, 93vw);
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  background: #fffcf3;
+  box-shadow:
+    0 16px 54px #77421c22,
+    0 5px #f4e3c9;
+  border-radius: 12px;
+  text-align: left;
+  animation: enter 0.45s both;
+}
+.book section {
+  padding: clamp(24px, 3vw, 48px);
+  min-width: 0;
+}
+.book section + section {
+  border-left: 1px dashed #cebfa5;
+  background: linear-gradient(90deg, #72512609, transparent 6%);
+}
+.book h1 {
+  font-size: clamp(32px, 3.55vw, 52px);
+  margin: 14px 0;
+}
+.stamp,
+.book h2 {
+  color: #a53624;
+}
+.book h2 {
+  font: 700 33px/1 var(--font-handwriting);
+  margin-bottom: 15px;
+}
+.book p,
+.book form {
+  font-size: clamp(15px, 1.13vw, 18px);
+  line-height: 1.55;
+  letter-spacing: 0;
+  margin: 0 0 16px;
+}
+.book .intro {
+  font-style: italic;
+  color: #7f4934;
+}
+.book pre,
+.book code {
+  font-family: var(--font-mono);
+  background: #f1eee1;
+  border-radius: 5px;
+  font-size: 0.92em;
+}
+.book code {
+  padding: 2px 4px;
+}
+.book pre {
+  padding: 14px 20px;
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
+.book a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.book a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.book form {
+  margin: 20px 0 0;
+  border-top: 1px solid #dfd6bf;
+  padding-top: 18px;
+  font-weight: 600;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.row > div {
+  flex: 1;
+  min-width: 0;
+}
+.row input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #a69e8c;
+  border-radius: 10px;
+  background: white;
+  padding: 8px 12px;
+  font-weight: 400;
+}
+.book [role="alert"] {
+  display: block;
+  color: #a52c18;
+  font-size: 14px;
+  margin-top: 8px;
+}
+.sunset svg {
+  width: 100%;
+  max-height: 200px;
+  border-radius: 8px;
+}
+.sunset label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 10px 0 16px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.sunset input {
+  accent-color: #b83e28;
+  flex: 1;
+  min-width: 0;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story,
+  .story p,
+  .book {
+    animation: none;
+  }
+}
+
+.story[data-panel="true"] {
+  width: 100%;
+  max-width: 750px;
+  margin: auto;
+  padding: 5vh 3vw 15vh;
+}
+.story[data-panel="true"] h1 {
+  font-size: clamp(32px, 3.55vw, 66px);
+  text-wrap: balance;
+}
+.story[data-panel="true"] p {
+  font-size: clamp(18px, 1.52vw, 24px);
+}
+.story[data-panel="true"] img {
+  height: min(25vh, 240px);
+}
+.book[data-panel="true"] {
+  display: block;
+  width: 100%;
+  margin: 0;
+  max-width: 800px;
+  justify-self: center;
+  box-shadow: none;
+  border-radius: 0;
+  padding: clamp(30px, 4vw, 70px);
+}
+.book[data-panel="true"] section {
+  padding: 0;
+  background: none;
+  border: none;
+}
+.book[data-panel="true"] .stamp {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.book[data-panel="true"] .stamp::after {
+  content: "";
+  flex: 1;
+  border-top: 1px dashed #bda88c;
+}
+.book[data-panel="true"] h2 {
+  margin: 24px 0 10px;
+}
+.book[data-panel="true"] p {
+  font-size: clamp(16px, 1.15vw, 18px);
+  line-height: 1.55;
+}
+.book[data-panel="true"] .intro {
+  font-family: var(--font-display), serif;
+  font-size: clamp(18px, 1.4vw, 22px);
+  line-height: 1.45;
+  margin: 20px 0;
+}
+.book[data-panel="true"] pre {
+  line-height: 1.35;
+}
+.book[data-panel="true"] [role="alert"] {
+  min-height: 1.5em;
+}

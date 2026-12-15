@@ -1,59 +1,30 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
-import "./globals.css";
-import { SceneProvider } from "@/context/scene-context";
-import { headers } from "next/headers";
-import { MobileBlocker } from "@/components/mobile-blocker";
-import "katex/dist/katex.min.css";
+import { Geist_Mono, Inter } from "next/font/google"
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'});
+import "./globals.css"
+import { ThemeProvider } from "@/components/theme-provider"
+import { cn } from "@/lib/utils";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({subsets:['latin'],variable:'--font-sans'})
+
+const fontMono = Geist_Mono({
   subsets: ["latin"],
-});
+  variable: "--font-mono",
+})
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-export const metadata: Metadata = {
-  title: "Little gift",
-  description: "Made with love by TeoBale",
-  openGraph: {
-    images: ["/og-image.jpg"],
-  },
-};
-
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: React.ReactNode
 }>) {
-  const headersList = await headers();
-  const userAgent = headersList.get("user-agent") || "";
-  const isMobile = /android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent);
-
-  if (isMobile) {
-    return (
-      <html lang="en" className={inter.variable}>
-        <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-black`}>
-          <MobileBlocker />
-        </body>
-      </html>
-    );
-  }
-
   return (
-    <html lang="en" className={inter.variable}>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <SceneProvider>
-            {children}
-        </SceneProvider>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable)}
+    >
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
-  );
+  )
 }

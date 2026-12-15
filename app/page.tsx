@@ -1,73 +1,19 @@
-import { Challenge } from "@/components/challenge";
-import { HomePage } from "@/components/home-page";
-import fs from "fs";
-import path from "path";
-import { MDXRemote } from "next-mdx-remote/rsc";
-import { ChallengeInput } from "@/components/challengeInput";
-import remarkGfm from "remark-gfm";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
+import { Button } from "@/components/ui/button"
 
 export default function Page() {
-    const challengeOnePath = path.join(
-        process.cwd(),
-        "content",
-        "challengeOne.mdx"
-    );
-    const challengeOneContent = fs.readFileSync(challengeOnePath, "utf8");
-
-    const challengeTwoPath = path.join(
-        process.cwd(),
-        "content",
-        "challengeTwo.mdx"
-    );
-    const challengeTwoContent = fs.readFileSync(challengeTwoPath, "utf8");
-
-    const challengeThreePath = path.join(
-        process.cwd(),
-        "content",
-        "challengeThree.mdx"
-    );
-    const challengeThreeContent = fs.readFileSync(challengeThreePath, "utf8");
-
-    const mdxContents = {
-        challenge1: (
-            <MDXRemote
-                source={challengeOneContent}
-                components={{ ChallengeInput }}
-                options={{
-                    mdxOptions: {
-                        remarkPlugins: [remarkGfm, remarkMath],
-                        rehypePlugins: [rehypeKatex],
-                    },
-                }}
-            />
-        ),
-        challenge2: (
-            <MDXRemote
-                source={challengeTwoContent}
-                components={{ ChallengeInput }}
-                options={{
-                    mdxOptions: {
-                        remarkPlugins: [remarkGfm, remarkMath],
-                        rehypePlugins: [rehypeKatex],
-                    },
-                }}
-            />
-        ),
-        challenge3: (
-            <MDXRemote
-                source={challengeThreeContent}
-                components={{ ChallengeInput }}
-                options={{
-                    mdxOptions: {
-                        remarkPlugins: [remarkGfm, remarkMath],
-                        rehypePlugins: [rehypeKatex],
-                    },
-                }}
-            />
-        ),
-    };
-
-    return <HomePage challenge={<Challenge mdxContents={mdxContents} />} />;
+  return (
+    <div className="flex min-h-svh p-6">
+      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
+        <div>
+          <h1 className="font-medium">Project ready!</h1>
+          <p>You may now add components and start building.</p>
+          <p>We&apos;ve already added the button component for you.</p>
+          <Button className="mt-2">Button</Button>
+        </div>
+        <div className="font-mono text-xs text-muted-foreground">
+          (Press <kbd>d</kbd> to toggle dark mode)
+        </div>
+      </div>
+    </div>
+  )
 }

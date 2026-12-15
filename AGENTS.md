@@ -1,3 +1,21 @@
+# Christmas gift
+
+In questo progetto andiamo a creare un sito regalo di Natale per la mia ragazza.
+
+## Vocabolario
+
+"Momo": Sono io e sono il cammello public/stickers/camel.avif
+"Pythonik": È la mia ragazza public/stickers/snake.avif
+"Misu": È il nome dell'orsetto di peluche che le ho regalato public/stickers/bear_*.avif
+
+## Stickers
+
+Nel caso in cui volessi generare nuovi sticker per momo e pitoncino utilizza le loro versioni base per
+generare quelle nuove.
+
+a volte alcune espressioni vengono fatte con gli sticker dei gatti, se servono chiarimenti chiedimi pure.
+
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know

@@ -303,3 +303,31 @@
 .desktop[data-landscape="true"] .advance {
   padding-left: var(--view);
 }
+
+.debug {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 10;
+  display: flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: #193f37ed;
+  color: white;
+  box-shadow: 0 2px 10px #0002;
+}
+.debug button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.debug button:enabled:hover {
+  background: #fff3;
+}
+.debug button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

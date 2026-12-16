@@ -1,7 +1,13 @@
 "use client"
 
 import Image from "next/image"
-import { CornerDownLeft, Monitor, RotateCcw } from "lucide-react"
+import {
+  ChevronLeft,
+  ChevronRight,
+  CornerDownLeft,
+  Monitor,
+  RotateCcw,
+} from "lucide-react"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { Ornaments } from "./decorations"
 import { Problem, Story } from "./trip"
@@ -11,6 +17,12 @@ import { Osteria } from "./osteria"
 import scenery from "./scenery.module.css"
 import { stops } from "./problems"
 import styles from "./opening.module.css"
+
+declare global {
+  interface Window {
+    momoDebug?: (enabled?: boolean) => void
+  }
+}
 
 const readingTimeMs = 3000
 
@@ -87,6 +99,17 @@ function Trip() {
   const [{ index, solving, note, followUp, shot }, setPosition] =
     useState(readPosition)
   const [canAdvance, setCanAdvance] = useState(false)
+  const [showDebug, setShowDebug] = useState(
+    process.env.NODE_ENV === "development"
+  )
+
+  useEffect(() => {
+    window.momoDebug = (enabled = true) => setShowDebug(Boolean(enabled))
+    return () => {
+      delete window.momoDebug
+    }
+  }, [])
+
   const control = useRef<HTMLButtonElement>(null)
   const scene = scenes[index]
   const step = index - scenes.length - 1
@@ -111,6 +134,22 @@ function Trip() {
     } catch {
       /* Storage can be disabled. */
     }
+  }
+
+  function advance() {
+    if (last) navigate(0)
+    else if (step >= 0 && !note) {
+      if (stops[step].followUp && !followUp) navigate(index, { followUp: true })
+      else navigate(index, { problem: true })
+    } else navigate(index + 1)
+  }
+
+  function previous() {
+    if (note) navigate(index, { problem: true })
+    else if (solving) navigate(index, { followUp: !!stops[step].followUp })
+    else if (followUp) navigate(index)
+    else if (step > 0) navigate(index - 1, { result: "Debug" })
+    else navigate(index - 1)
   }
 
   useEffect(() => {
@@ -233,14 +272,7 @@ function Trip() {
               type="button"
               className={styles.advance}
               disabled={!canAdvance}
-              onClick={() => {
-                if (last) navigate(0)
-                else if (step >= 0 && !note) {
-                  if (stops[step].followUp && !followUp)
-                    navigate(index, { followUp: true })
-                  else navigate(index, { problem: true })
-                } else navigate(index + 1)
-              }}
+              onClick={advance}
             >
               <span className={styles.prompt}>
                 <svg
@@ -288,6 +320,45 @@ function Trip() {
               </span>
             </button>
           </>
+        )}
+        {showDebug && (
+          <nav
+            className={styles.debug}
+            aria-label="Debug"
+            onKeyDown={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              disabled={index === 0}
+              onClick={previous}
+              title="Precedente"
+              aria-label="Precedente"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              disabled={last}
+              onClick={() =>
+                solving
+                  ? navigate(index, { result: "Debug", shot: minute })
+                  : advance()
+              }
+              title="Successivo"
+              aria-label="Successivo"
+            >
+              <ChevronRight size={18} />
+            </button>
+            <button
+              type="button"
+              disabled={index === 0}
+              onClick={() => navigate(0)}
+              title="Reset"
+              aria-label="Reset"
+            >
+              <RotateCcw size={16} />
+            </button>
+          </nav>
         )}
       </div>
     </main>

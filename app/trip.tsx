@@ -36,14 +36,21 @@ export function Problem({
   onSolved: (note: string) => void
 }) {
   const stop = stops[step]
+  const expectsName = typeof stop.sample === "string"
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
   async function check(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (busy) return
     const answer = String(new FormData(e.currentTarget).get("answer")).trim()
-    if (!/^\d{1,12}$/.test(answer)) {
-      setError("Scrivi un numero intero senza separatori.")
+    if (
+      expectsName ? !/^[a-z ]{1,64}$/i.test(answer) : !/^\d{1,12}$/.test(answer)
+    ) {
+      setError(
+        expectsName
+          ? "Scrivi il nome del ristorante."
+          : "Scrivi un numero intero senza separatori."
+      )
       return
     }
     setBusy(true)
@@ -66,10 +73,6 @@ export function Problem({
   return (
     <article className={s.book} data-panel={step < 2}>
       <section>
-        <div className={s.stamp}>
-          Venezia &nbsp; / &nbsp; {stop.time} &nbsp; · &nbsp;{" "}
-          {String(step + 1).padStart(2, "0")}
-        </div>
         <h1>{stop.title}</h1>
         <p className={s.intro}>{stop.intro}</p>
         {stop.rules}
@@ -78,39 +81,55 @@ export function Problem({
         <h2>Esempio</h2>
         {stop.file === "tramonto" && <Sunset />}
         <pre>{stop.example}</pre>
-        <p>
-          {stop.explanation} <b>Risposta: {stop.sample}</b>
-        </p>
+        <ol className={s.steps}>
+          {stop.explanation.map(({ icon: Icon, label, calculation, text }) => (
+            <li key={label}>
+              <Icon size={21} aria-hidden="true" />
+              <div className={s.stepHeading}>
+                <strong>{label}</strong>
+                <span>{calculation}</span>
+              </div>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ol>
+        <div className={s.answer}>
+          <span>Risposta</span>
+          <span>
+            {stop.formula && stop.formula + " = "}
+            <strong>{stop.sample}</strong>
+          </span>
+        </div>
+        <form onSubmit={check}>
+          <Field>
+            <FieldLabel className={s.question}>{stop.question}</FieldLabel>
+            <InputGroup className={s.response}>
+              <Input
+                name="answer"
+                placeholder={expectsName ? "Nome del ristorante" : "Risposta"}
+                inputMode={expectsName ? "text" : "numeric"}
+                spellCheck={false}
+                autoComplete="off"
+                required
+                onValueChange={() => setError("")}
+              />
+              <Button size="lg" type="submit" disabled={busy}>
+                {busy ? "Verifico…" : "Verifica"}
+                <CornerDownLeft aria-hidden="true" data-icon="inline-end" />
+              </Button>
+            </InputGroup>
+          </Field>
+          <span role="alert">{error}</span>
+        </form>
         <a
+          className={s.inputLink}
           href={"/inputs/" + stop.file + ".txt"}
           target="_blank"
           rel="noopener noreferrer"
         >
-          <ExternalLink size={17} />
-          Apri {stop.file}.txt in una nuova scheda
+          Get your puzzle input
+          <ExternalLink size={14} aria-hidden="true" />
         </a>
-        <form onSubmit={check}>
-          <Field>
-            <FieldLabel>{stop.question}</FieldLabel>
-            <div className={s.row}>
-              <InputGroup>
-                <Input
-                  name="answer"
-                  placeholder="Risposta"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  required
-                  onChange={() => setError("")}
-                />
-              </InputGroup>
-              <Button size="lg" type="submit" disabled={busy}>
-                {busy ? "Verifico…" : "Verifica"}
-                <CornerDownLeft data-icon="inline-end" />
-              </Button>
-            </div>
-          </Field>
-          <span role="alert">{error}</span>
-        </form>
       </section>
     </article>
   )

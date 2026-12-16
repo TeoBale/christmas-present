@@ -142,7 +142,7 @@ function Trip() {
       <div className={styles.desktop} data-landscape={landscape}>
         {landscape && (
           <div key={step} className={scenery.scene} aria-hidden="true">
-            {step === 0 ? <Railway /> : <Osteria />}
+            {step === 0 ? <Railway /> : <Osteria solved={!!note} />}
           </div>
         )}
         {solving ? (

@@ -9,7 +9,7 @@
 }
 .scene > svg {
   position: absolute;
-  width: 100%;
+  width: max(100%, 53svh);
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -24,7 +24,7 @@
   opacity: 0.24;
 }
 .scene > .railway {
-  width: min(100%, 102svh);
+  width: clamp(min(52svh, 115%), 100%, 102svh);
 }
 .far {
   animation: scroll 84s linear infinite;
@@ -112,6 +112,22 @@
     filter: drop-shadow(0 0 11px #fff3ac);
   }
 }
+.scene:has(.railway) {
+  background: linear-gradient(#49b6ce, #ffe2aa 39%, #8ecfc4);
+}
+.boats {
+  animation: scroll 44s linear infinite;
+}
+.reflections {
+  animation: sparkle 2.8s ease-in-out infinite alternate;
+}
+@keyframes sparkle {
+  to {
+    opacity: 0.6;
+    transform: translateX(7px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scene,
   .scene * {

@@ -93,13 +93,40 @@ for (let am = 0; am < size; am++) {
   }
 }
 
+const owners = `Ada Aldo Amos Anita Anna Argo Artu Bea Bepi Berto
+Bice Bobo Bruno Carlo Ciro Cleo Cora Dado Dani Dino
+Dora Edo Elio Emma Enzo Eva Fede Filo Gigi Gino
+Gio Giorgio Iris Italo Ivan Lara Leo Lia Lino Lisa
+Lola Luca Lulu Luna Mara Mario Marta Max Mia Milo
+Mimi Mina Miri Remo Misu Momo Nadia Nello Nico Nina
+Nino Nora Olga Otto Paco Pia Pino Pippo Poldo Riki
+Rino Rita Rocco Rosa Rudy Sara Simo Sole Tato Teo
+Tina Tino Tito Tobia Toni Toto Ugo Vale Vera Verze
+Vito Zara Zeno Zoe Zorro Nana Rumi Pietro Miki Miro`.split(/\s+/)
+const venues =
+  `Osteria Trattoria Locanda Bacaro Taverna Hostaria Bottega Cantina Ristoro Terrazza
+Pizzeria Enoteca Cucina Caffe Bistrot Friggitoria Tavola Ristorante Corte Giardino`.split(
+    /\s+/
+  )
+const places =
+  `DelPonte DelMolo DelPorto DellaLaguna DelFaro DelCanale DelleVele DeiGabbiani DelDoge DellaPiazza
+DeiPescatori DellaLuna DelSole DellaRiva DelleBarche DellaCalle DelMercato DelleOnde DelGatto DellaGondola`.split(
+    /\s+/
+  )
+const names = [
+  ...owners.map((name) => "Da" + name),
+  ...venues.flatMap((venue) => places.map((place) => venue + place)),
+]
+if (new Set(names.map((name) => name.toLowerCase())).size !== names.length)
+  throw Error("Duplicate restaurant names")
+
 const budget = 3200,
   day = 5
-const menu = []
-let lunch = { answer: 0 }
 seed = 20261225
-for (let r = 1; r <= 25; r++) {
-  const dishes = Array.from({ length: r === 1 ? 40000 : 2500 }, (_, i) => [
+const menu = []
+const ranking = []
+for (let r = 0; r < names.length; r++) {
+  const dishes = Array.from({ length: r === 0 ? 20160 : 160 }, (_, i) => [
     r,
     i + 1,
     650 + roll(2200),
@@ -107,17 +134,12 @@ for (let r = 1; r <= 25; r++) {
   ])
   menu.push(...dishes)
   dishes.sort((a, b) => a[2] - b[2])
-  let count = 0,
-    top = 0
+  let count = 0
+  let bestPair = { score: 0 }
   const favorites = []
   for (let i = 0; i < dishes.length; i++) {
-    if (dishes[i][3] > dishes[top][3]) top = i
-    favorites.push(dishes[top])
-  }
-  const candidates = []
-  for (let i = 1; i < dishes.length; i++) {
     const a = dishes[i]
-    // Upper bound among cheaper dishes, excluding this dish.
+    favorites.push(!i || a[3] > favorites[i - 1][3] ? a : favorites[i - 1])
     let lo = 0,
       hi = i
     while (lo < hi) {
@@ -126,16 +148,52 @@ for (let r = 1; r <= 25; r++) {
       else hi = mid
     }
     count += lo
-    if (lo) candidates.push([a, favorites[lo - 1]])
+    if (!lo) continue
+    const b = favorites[lo - 1]
+    const score = a[3] + b[3]
+    if (score > bestPair.score)
+      bestPair = {
+        score,
+        restaurant: r,
+        plates: [a[1], b[1]],
+        cost: a[2] + b[2],
+      }
   }
-  if (count % 7 !== day) continue
-  for (const [a, b] of candidates) {
-    const answer = a[3] + b[3]
-    if (answer > lunch.answer)
-      lunch = { answer, restaurant: r, plates: [a[1], b[1]], cost: a[2] + b[2] }
+  if (count % 7 === day && bestPair.score) ranking.push(bestPair)
+}
+ranking.sort((a, b) => b.score - a.score)
+const [winner, runnerUp] = ranking
+if (!winner || winner.score === runnerUp?.score)
+  throw Error("Lunch needs one winning restaurant")
+
+function shuffle(items) {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = roll(i + 1)
+    ;[items[i], items[j]] = [items[j], items[i]]
   }
 }
-if (!lunch.answer) throw Error("No open restaurant")
+shuffle(names)
+// Keep the first and last pages free of spoilers.
+seed = 189
+shuffle(menu)
+// Rename the unique winner without changing prices, votes or availability.
+const index = names.indexOf("DaMisu")
+;[names[index], names[winner.restaurant]] = [
+  names[winner.restaurant],
+  names[index],
+]
+const lunch = {
+  answer: names[winner.restaurant],
+  plates: winner.plates,
+  cost: winner.cost,
+}
+for (const row of menu) row[0] = names[row[0]]
+if (
+  [...menu.slice(0, 1000), ...menu.slice(-1000)].some(
+    ([name]) => name === lunch.answer
+  )
+)
+  throw Error("Spoiler near the edges of the input")
 save("pranzo", [[menu.length, budget, day], ...menu])
 
 // Keep the sunset input independent of the two preceding stops.

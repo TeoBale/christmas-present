@@ -119,6 +119,11 @@
 }
 
 @layer base {
+  ::selection {
+    background-color: #bedac9;
+    color: #193f37;
+    text-shadow: none;
+  }
   * {
     @apply border-border outline-ring/50;
     }

@@ -1,6 +1,7 @@
+import { Camera, Store, Sunrise, Sunset, Utensils, Sun } from "lucide-react"
+
 export const stops = [
   {
-    time: "08:30",
     title: "Ci serve un bel piano!",
     file: "mattina",
     closing: {
@@ -29,7 +30,7 @@ export const stops = [
         </p>
         <p>
           Dopo pranzo ripartiamo da C alle 14:00. Alle 18:45 abbiamo il treno di
-          ritorno da SF. Mi raccomando, a quello ci tengo parecchio.
+          ritorno da SF.
         </p>
         <h2>Il giro</h2>
         <p>
@@ -64,19 +65,42 @@ export const stops = [
       "Quanti punti possiamo raccogliere al massimo in tutta la giornata?",
     example:
       "5 6 3 12 16\n1 5 12\n2 8 15\n3 6 11\n0 1 3\n1 4 4\n0 2 2\n2 4 6\n0 3 4\n3 4 4",
-    explanation:
-      "Qui abbiamo solo 12 minuti prima di pranzo e 16 dopo. All’andata facciamo SF → 1 → C in 3 + 5 + 4 = 12 minuti. Al ritorno C → 2 → SF in 6 + 8 + 2 = 16. Le visite valgono 12 + 15 punti.",
+    explanation: [
+      {
+        icon: Sunrise,
+        label: "SF → 1 → C",
+        calculation: "3 + 5 + 4 = 12 min",
+        text: (
+          <>
+            Dalla stazione camminiamo per 3 minuti, ne passiamo 5 al posto 1 e
+            in altri 4 siamo in centro. Giusto in tempo per pranzo!{" "}
+            <b>+12 punti</b>
+          </>
+        ),
+      },
+      {
+        icon: Sunset,
+        label: "C → 2 → SF",
+        calculation: "6 + 8 + 2 = 16 min",
+        text: (
+          <>
+            In 6 minuti arriviamo al posto 2. Ne abbiamo 8 per le foto e 2 per
+            tornare al treno. <b>+15 punti</b>
+          </>
+        ),
+      },
+    ],
+    formula: "12 + 15",
     sample: 27,
   },
   {
-    time: "13:00",
     title: "Dove mangiamo?",
     file: "pranzo",
     closing: {
-      sticker: "cheeky_tongue_camel",
-      title: "Solo un assaggino…",
+      sticker: "bear_snake_cuddle",
+      title: "Ma guarda chi c’è in cucina!",
       story:
-        "Volevo dirti che il mio piatto era buonissimo. Poi ho assaggiato il tuo. Amore, facciamo a metà?",
+        "E io che pensavo che Misu passasse le giornate a dormire nel tuo letto… Invece si è aperto un ristorante a Venezia e non mi ha detto niente! Amore, dici che ci fa lo sconto famiglia?",
     },
     sticker: "snake_slurping_spaghetti",
     story:
@@ -91,7 +115,7 @@ export const stops = [
           nostro budget B. Vorrei massimizzare la somma dei voti.
         </p>
         <p>
-          Nell’esempio qui sotto, al primo ristorante con 30 € prendiamo il
+          Nell’esempio qui sotto, all’Osteria del Ponte con 30 € prendiamo il
           piatto da 14 € e quello da 16 €. Fanno 99 + 98 punti. Direi che
           possiamo sederci!
         </p>
@@ -116,24 +140,49 @@ export const stops = [
         <h2>I menù</h2>
         <p>
           Prima riga <code>N B G</code>. Seguono N righe{" "}
-          <code>ristorante piatto prezzo voto</code>. I prezzi e il budget sono
-          in centesimi. L’ID del piatto è unico all’interno del locale.
+          <code>nome piatto prezzo voto</code>. Ogni ristorante ha un nome unico
+          di sole lettere, senza spazi. I piatti dello stesso locale possono
+          comparire in righe distanti. L’ID del piatto è unico all’interno del
+          locale. Prezzi e budget sono in centesimi.
         </p>
         <p>
           N ≤ 100 000. Budget, prezzi, ID e voti sono interi da 1 a 1 000 000.
-          Se non c’è una coppia valida, rispondi 0.
+          C’è un solo ristorante aperto che ottiene il punteggio massimo. Scrivi
+          il suo <b>nome</b> come compare nel file.
         </p>
       </>
     ),
     example:
-      "7 3000 5\n1 1 1400 99\n1 2 1600 98\n1 3 1200 75\n2 1 1500 93\n2 2 1400 92\n2 3 1600 80\n2 4 1200 70",
-    question: "Qual è la somma massima dei voti che possiamo ottenere oggi?",
-    sample: 185,
-    explanation:
-      "È venerdì e abbiamo 30 €. Al primo ristorante tutte e 3 le coppie rientrano nel budget. Peccato che apra il mercoledì! Al secondo vanno bene 5 coppie su 6, tutte tranne quella con i piatti 1 e 3. È aperto e con i piatti 1 e 2 spendiamo 29 € per 93 + 92 punti.",
+      "7 3000 5\nOsteriaDelPonte 1 1400 99\nDaBepi 1 1500 93\nOsteriaDelPonte 2 1600 98\nDaBepi 2 1400 92\nDaBepi 3 1600 80\nOsteriaDelPonte 3 1200 75\nDaBepi 4 1200 70",
+    question: "Allora, amore, in quale ristorante ci sediamo?",
+    sample: "DaBepi",
+    explanation: [
+      {
+        icon: Store,
+        label: "Osteria del Ponte",
+        calculation: "3 coppie → mercoledì",
+        text: (
+          <>
+            Con 30 € possiamo scegliere una qualsiasi delle 3 coppie. Io avevo
+            già deciso cosa ordinare… peccato che oggi sia <b>venerdì</b>!
+          </>
+        ),
+      },
+      {
+        icon: Utensils,
+        label: "Da Bepi",
+        calculation: "5 coppie → venerdì",
+        text: (
+          <>
+            Solo la coppia 1 e 3 supera i 30 €. Restano 5 coppie su 6, quindi è
+            aperto! Con 29 € prendiamo <b>i piatti 1 e 2</b> e facciamo 93 + 92
+            = 185 punti.
+          </>
+        ),
+      },
+    ],
   },
   {
-    time: "17:30",
     title: "Ancora una foto",
     file: "tramonto",
     closing: {
@@ -178,7 +227,30 @@ export const stops = [
     question: "Quanto vale la foto migliore che posso farti?",
     example: "1 2\n0 4\n6 0 8\n10 5 5",
     sample: 185,
-    explanation:
-      "A 6 l’ultimo minuto utile è 20, per 168 punti. A 10 puoi aspettare fino al minuto 36. Al minuto 37 l’ombra arriva esattamente a 10.",
+    explanation: [
+      {
+        icon: Sun,
+        label: "Posizione 6",
+        calculation: "8 × 21 = 168 punti",
+        text: (
+          <>
+            Al minuto 21 l’ombra ci raggiunge. L’ultimo scatto al sole è al{" "}
+            <b>minuto 20</b>, quando la luce vale 20 + 1.
+          </>
+        ),
+      },
+      {
+        icon: Camera,
+        label: "Posizione 10",
+        calculation: "5 × 37 = 185 punti",
+        text: (
+          <>
+            Qui riesco a fotografarti fino al <b>minuto 36</b>. Prova a spostare
+            il cursore su 37 e guarda dove arriva l’ombra!
+          </>
+        ),
+      },
+    ],
+    formula: "max(168, 185)",
   },
 ]

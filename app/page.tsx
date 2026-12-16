@@ -5,6 +5,7 @@ import { CornerDownLeft, Monitor, RotateCcw } from "lucide-react"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { Ornaments } from "./decorations"
 import { Problem, Story } from "./trip"
+import { Calle } from "./calle"
 import { Railway } from "./railway"
 import { Osteria } from "./osteria"
 import scenery from "./scenery.module.css"
@@ -47,12 +48,19 @@ function readPosition() {
       const { next, problem } = saved
       let result = saved.result
       // Retain completed stops without showing receipts from the old inputs.
-      if (saved.version !== 3 && result) {
-        if (next === scenes.length + 1) result = "Giro organizzato"
+      if (result && (saved.version ?? 0) < 4) {
+        if (saved.version !== 3 && next === scenes.length + 1)
+          result = "Giro organizzato"
         if (next === scenes.length + 2) result = "Pranzo scelto"
       }
       return {
         index: next,
+        shot: typeof saved.shot === "number" ? saved.shot : 36,
+        followUp:
+          saved.followUp === true &&
+          !problem &&
+          !result &&
+          !!stops[next - scenes.length - 1].followUp,
         solving: problem === true,
         note: typeof result === "string" ? result : "",
       }
@@ -60,7 +68,7 @@ function readPosition() {
   } catch {
     // Storage may be unavailable or contain an invalid save.
   }
-  return { index: 0, solving: false, note: "" }
+  return { index: 0, shot: 36, solving: false, note: "", followUp: false }
 }
 
 const subscribe = () => () => {}
@@ -76,15 +84,21 @@ export default function Page() {
 }
 
 function Trip() {
-  const [{ index, solving, note }, setPosition] = useState(readPosition)
+  const [{ index, solving, note, followUp, shot }, setPosition] =
+    useState(readPosition)
   const [canAdvance, setCanAdvance] = useState(false)
   const control = useRef<HTMLButtonElement>(null)
   const scene = scenes[index]
   const step = index - scenes.length - 1
-  const landscape = step === 0 || step === 1
+  const [minute, setMinute] = useState(36)
+  const landscape = step >= 0
   const last = step === stops.length - 1 && !!note
-  function navigate(next: number, problem = false, result = "") {
-    setPosition({ index: next, solving: problem, note: result })
+  function navigate(
+    next: number,
+    { problem = false, result = "", followUp = false, shot = 36 } = {}
+  ) {
+    setPosition({ index: next, solving: problem, note: result, followUp, shot })
+    if (next === 0) setMinute(36)
     setCanAdvance(false)
     window.scrollTo(0, 0)
     try {
@@ -92,7 +106,7 @@ function Trip() {
       else
         localStorage.setItem(
           "momo-trip",
-          JSON.stringify({ version: 3, next, problem, result })
+          JSON.stringify({ version: 4, next, problem, result, followUp, shot })
         )
     } catch {
       /* Storage can be disabled. */
@@ -103,7 +117,7 @@ function Trip() {
     if (solving) return
     const timer = window.setTimeout(() => setCanAdvance(true), readingTimeMs)
     return () => window.clearTimeout(timer)
-  }, [index, solving])
+  }, [index, solving, followUp])
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -142,19 +156,33 @@ function Trip() {
       <div className={styles.desktop} data-landscape={landscape}>
         {landscape && (
           <div key={step} className={scenery.scene} aria-hidden="true">
-            {step === 0 ? <Railway /> : <Osteria solved={!!note} />}
+            {step === 0 && <Railway />}
+            {step === 1 && <Osteria solved={!!note} />}
+            {step === 2 && (
+              <Calle
+                solved={!!note}
+                minute={note ? shot : solving ? minute : followUp ? 26 : 12}
+              />
+            )}
           </div>
         )}
         {solving ? (
           <Problem
             step={step}
-            onSolved={(result) => navigate(index, false, result)}
+            minute={minute}
+            onMinuteChange={setMinute}
+            onSolved={(result, shot) => navigate(index, { result, shot })}
           />
         ) : (
           <>
             <div aria-live="polite" aria-atomic="true">
               {step >= 0 ? (
-                <Story key={index} step={step} note={note} />
+                <Story
+                  key={followUp ? "follow-up" : index}
+                  step={step}
+                  note={note}
+                  followUp={followUp}
+                />
               ) : index === scenes.length ? (
                 <>
                   <h1 className={styles.title}>
@@ -207,8 +235,11 @@ function Trip() {
               disabled={!canAdvance}
               onClick={() => {
                 if (last) navigate(0)
-                else if (step >= 0 && !note) navigate(index, true)
-                else navigate(index + 1)
+                else if (step >= 0 && !note) {
+                  if (stops[step].followUp && !followUp)
+                    navigate(index, { followUp: true })
+                  else navigate(index, { problem: true })
+                } else navigate(index + 1)
               }}
             >
               <span className={styles.prompt}>
@@ -245,6 +276,12 @@ function Trip() {
                     <RotateCcw size={15} />
                     Rivedi
                   </>
+                ) : stops[step]?.file === "pranzo" && !note ? (
+                  followUp ? (
+                    "Sfoglia i menù"
+                  ) : (
+                    "Sediamoci!"
+                  )
                 ) : (
                   "Continua"
                 )}

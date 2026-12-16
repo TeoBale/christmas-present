@@ -6,12 +6,26 @@ import { Field, FieldLabel } from "@ui-sdk/react/field"
 import { Button } from "@/components/ui/button"
 import { stops } from "./problems"
 import { Sunset } from "./sunset"
+import { Tasting } from "./tasting"
 import s from "./trip.module.css"
 
-export function Story({ step, note }: { step: number; note: string }) {
-  const stop = note ? stops[step].closing : stops[step]
+export function Story({
+  step,
+  note,
+  followUp,
+}: {
+  step: number
+  note: string
+  followUp: boolean
+}) {
+  const current = stops[step]
+  const stop = note
+    ? current.closing
+    : followUp && current.followUp
+      ? current.followUp
+      : current
   return (
-    <section className={s.story} data-panel={step < 2}>
+    <section className={s.story} data-panel="true">
       {note && <div className={s.receipt}>✓ {note}</div>}
       <Image
         unoptimized
@@ -22,7 +36,9 @@ export function Story({ step, note }: { step: number; note: string }) {
         alt=""
         draggable={false}
       />
-      <h1>{stop.title}</h1>
+      <h1>
+        {stop === current ? (current.greeting ?? current.title) : stop.title}
+      </h1>
       <p>{stop.story}</p>
     </section>
   )
@@ -30,10 +46,14 @@ export function Story({ step, note }: { step: number; note: string }) {
 
 export function Problem({
   step,
+  minute,
+  onMinuteChange,
   onSolved,
 }: {
   step: number
-  onSolved: (note: string) => void
+  minute: number
+  onMinuteChange: (minute: number) => void
+  onSolved: (note: string, shot?: number) => void
 }) {
   const stop = stops[step]
   const expectsName = typeof stop.sample === "string"
@@ -62,7 +82,7 @@ export function Problem({
       })
       if (!response.ok) throw Error()
       const result = await response.json()
-      if (result.correct) onSolved(result.note)
+      if (result.correct) onSolved(result.note, result.shot)
       else setError("Non mi tornano i conti. Riproviamo?")
     } catch {
       setError("Non riesco a verificare la risposta. Riprova tra poco.")
@@ -71,7 +91,7 @@ export function Problem({
     }
   }
   return (
-    <article className={s.book} data-panel={step < 2}>
+    <article className={s.book} data-panel="true">
       <section>
         <h1>{stop.title}</h1>
         <p className={s.intro}>{stop.intro}</p>
@@ -79,8 +99,20 @@ export function Problem({
       </section>
       <section>
         <h2>Esempio</h2>
-        {stop.file === "tramonto" && <Sunset />}
-        <pre>{stop.example}</pre>
+        {stop.file === "tramonto" && (
+          <Sunset minute={minute} onMinuteChange={onMinuteChange} />
+        )}
+        {stop.file === "pranzo" ? (
+          <>
+            <Tasting />
+            <details>
+              <summary>Input di esempio</summary>
+              <pre>{stop.example}</pre>
+            </details>
+          </>
+        ) : (
+          <pre>{stop.example}</pre>
+        )}
         <ol className={s.steps}>
           {stop.explanation.map(({ icon: Icon, label, calculation, text }) => (
             <li key={label}>

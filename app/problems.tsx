@@ -1,5 +1,27 @@
 import { Camera, Store, Sunrise, Sunset, Utensils, Sun } from "lucide-react"
 
+export const exampleMenus = [
+  {
+    name: "DaBepi",
+    courses: [
+      [1, 2],
+      [2, 3],
+      [3, 1],
+      [1, 4],
+    ],
+  },
+  {
+    name: "OsteriaDelPonte",
+    courses: [
+      [1, 2],
+      [2, 3],
+      [3, 1],
+      [2, 1],
+      [4, 5],
+    ],
+  },
+]
+
 export const stops = [
   {
     title: "Ci serve un bel piano!",
@@ -94,89 +116,85 @@ export const stops = [
     sample: 27,
   },
   {
-    title: "Dove mangiamo?",
+    title: "L’imbarazzo della scelta",
     file: "pranzo",
+    greeting: "Amore, guarda che figata!",
+    sticker: "snake_slurping_spaghetti",
+    story:
+      "Vedi quei tavolini in piazzetta? Sono in comune tra tutti i ristoranti qui intorno! Ci sediamo dove vogliamo e con 15 € a testa ci portano un menù degustazione. Un sacco di assaggini e per una volta non devo passare mezz’ora a decidere cosa ordinare :3",
+    followUp: {
+      title: "Ah. Cacchio.",
+      sticker: "worried_camel",
+      story:
+        "Ho aperto il primo menù che c’era sul tavolo. Per ogni portata bisogna scegliere fra due piatti. Ho aperto il secondo… uguale. Amore, prima dovevo decidere una volta sola.",
+    },
     closing: {
       sticker: "bear_snake_cuddle",
       title: "Ma guarda chi c’è in cucina!",
       story:
         "E io che pensavo che Misu passasse le giornate a dormire nel tuo letto… Invece si è aperto un ristorante a Venezia e non mi ha detto niente! Amore, dici che ci fa lo sconto famiglia?",
     },
-    sticker: "snake_slurping_spaghetti",
-    story:
-      "Amore, prendiamo due piatti diversi, vero? Cacchio, sembrano tutti buonissimi… Però lo sai come funziona. Ci sono stati i regali di Natale e Momo è un po’ a corto di soldi.",
     intro:
-      "Ho guardato tutti i menù della via e ho dato un voto a ogni piatto. Ora dobbiamo solo scegliere dove mangiare bene senza spendere troppo. Facile, no?",
+      "Senti, facciamo così. Scegliamo lo stesso menù e prendiamo le stesse cose, così non devo chiederti un boccone del tuo piatto ogni tre minuti.",
     rules: (
       <>
         <p>
-          Scegliamo un solo ristorante e <b>due piatti diversi</b>, uno a testa,
-          così li assaggiamo entrambi. La somma dei prezzi non deve superare il
-          nostro budget B. Vorrei massimizzare la somma dei voti.
+          Ordiniamo da <b>un solo ristorante</b>. Per ogni portata dobbiamo
+          scegliere <b>uno dei due piatti</b> proposti. Non possiamo saltare
+          portate e lo stesso piatto può comparire più volte nel menù.
         </p>
         <p>
-          Nell’esempio qui sotto, all’Osteria del Ponte con 30 € prendiamo il
-          piatto da 14 € e quello da 16 €. Fanno 99 + 98 punti. Direi che
-          possiamo sederci!
+          Vorrei assaggiare ogni volta qualcosa di nuovo. Tra i ristoranti in
+          cui possiamo completare il menù <b>senza mai ripetere un piatto</b>,
+          scegliamo quello con <b>più portate</b>.
         </p>
-        <h2>Un attimo…</h2>
+        <h2>I menù sul tavolo</h2>
         <p>
-          Cacchio, che cosa stupidissima. Su Google Maps c’è scritto che qui
-          ogni ristorante apre solo un giorno a settimana. E per capire se oggi
-          è aperto bisogna… guardare il menù?!
-        </p>
-        <p>
-          Per ogni locale conta tutte le coppie di piatti diversi che insieme
-          costano <b>al massimo B</b>. Scambiarci i piatti non crea una nuova
-          coppia. Piatti con ID diversi contano separatamente anche se hanno lo
-          stesso prezzo.
+          La prima riga contiene il numero di ristoranti <code>R</code>. Per
+          ciascuno trovi una riga <code>nome N</code> con il nome del locale e
+          il numero di portate. Seguono N righe <code>A B</code>, una per
+          portata. A e B sono i codici di due piatti diversi.
         </p>
         <p>
-          Il resto della divisione del conteggio per 7 è il giorno di apertura.
-          Si parte da <b>0 per domenica</b>, poi 1 per lunedì e così via fino a
-          6 per sabato. Possiamo mangiare solo nei locali aperti oggi, giorno{" "}
-          <b>G</b>.
-        </p>
-        <h2>I menù</h2>
-        <p>
-          Prima riga <code>N B G</code>. Seguono N righe{" "}
-          <code>nome piatto prezzo voto</code>. Ogni ristorante ha un nome unico
-          di sole lettere, senza spazi. I piatti dello stesso locale possono
-          comparire in righe distanti. L’ID del piatto è unico all’interno del
-          locale. Prezzi e budget sono in centesimi.
+          Nello stesso menù, lo stesso codice indica sempre lo stesso piatto.
+          Ogni locale ha un nome unico di sole lettere, senza spazi. C’è un
+          unico vincitore. Scrivi il suo <b>nome</b> come compare nel file.
         </p>
         <p>
-          N ≤ 100 000. Budget, prezzi, ID e voti sono interi da 1 a 1 000 000.
-          C’è un solo ristorante aperto che ottiene il punteggio massimo. Scrivi
-          il suo <b>nome</b> come compare nel file.
+          1 ≤ R ≤ 1 000. Ogni menù ha almeno una portata. In tutto ci sono al
+          massimo 100 000 portate. I codici sono interi da 1 a 100 000.
         </p>
       </>
     ),
-    example:
-      "7 3000 5\nOsteriaDelPonte 1 1400 99\nDaBepi 1 1500 93\nOsteriaDelPonte 2 1600 98\nDaBepi 2 1400 92\nDaBepi 3 1600 80\nOsteriaDelPonte 3 1200 75\nDaBepi 4 1200 70",
-    question: "Allora, amore, in quale ristorante ci sediamo?",
+    example: [
+      exampleMenus.length,
+      ...exampleMenus.flatMap(({ name, courses }) => [
+        name + " " + courses.length,
+        ...courses.map((pair) => pair.join(" ")),
+      ]),
+    ].join("\n"),
+    question: "Allora, amore, da chi ordiniamo?",
     sample: "DaBepi",
     explanation: [
       {
-        icon: Store,
-        label: "Osteria del Ponte",
-        calculation: "3 coppie → mercoledì",
+        icon: Utensils,
+        label: "Da Bepi",
+        calculation: "4 portate",
         text: (
           <>
-            Con 30 € possiamo scegliere una qualsiasi delle 3 coppie. Io avevo
-            già deciso cosa ordinare… peccato che oggi sia <b>venerdì</b>!
+            Carbonara, pizza, ravioli e sushi. Quattro assaggi, tutti diversi!
           </>
         ),
       },
       {
-        icon: Utensils,
-        label: "Da Bepi",
-        calculation: "5 coppie → venerdì",
+        icon: Store,
+        label: "Osteria del Ponte",
+        calculation: "5 portate",
         text: (
           <>
-            Solo la coppia 1 e 3 supera i 30 €. Restano 5 coppie su 6, quindi è
-            aperto! Con 29 € prendiamo <b>i piatti 1 e 2</b> e facciamo 93 + 92
-            = 185 punti.
+            Ci sono cinque piatti diversi, ma nelle prime quattro portate
+            possiamo scegliere solo tra carbonara, pizza e ravioli. Per forza di
+            cose dovremmo mangiare qualcosa due volte!
           </>
         ),
       },
@@ -192,30 +210,54 @@ export const stops = [
         "Hai trovato l’ultimo minuto di luce buona. E io, mentre ti facevo la foto, pensavo già di chiederti di rimanere lì ancora un po’. Mi piace da morire andare in giro con te.",
     },
     sticker: "romantic_camel",
+    greeting: "Fermaaa! Ferma così… Che figata! Che bella la luce così!",
+    followUp: {
+      title: "Dobbiamo sbrigarci!",
+      sticker: "worried_camel",
+      story: "C’è poco tempo per scattare le ultime foto!",
+    },
     story:
-      "A Venezia, a marzo, continuavo a dirti «ancora una foto». È che con quella luce sul canale eri così bella che appena abbassavo la macchina fotografica mi veniva voglia di scattarne un’altra.",
+      "A volte sono un po’ pesante con tutte le mie foto, ma con questa luce sei bellissima.",
     intro:
-      "Il sole scende e le ombre dei palazzi si allungano. Più aspetto, più bella diventa la luce. Se aspetto troppo, però, finiamo all’ombra.",
+      "Mi sono girato un secondo per prendere la macchina fotografica e il punto dove ti avevo chiesto di fermarti è già all’ombra. Giuro che un attimo fa lì c’era il sole!",
     rules: (
       <>
         <p>
-          Il sole è a sinistra. Scegli <b>un punto</b> e un minuto intero{" "}
-          <b>t da 0 a 60</b> inclusi. Al minuto t un palazzo in x, alto h, fa
-          ombra sul punto p alla sua destra se
+          Ho segnato i punti della calle da cui vorrei farti una foto. In alcuni
+          lo sfondo è più bello, in altri ci mettiamo meno ad arrivare. E più il
+          sole scende, più mi piace la luce. Finché non sparisce dietro un
+          palazzo…
+        </p>
+        <h2>Una questione di luce</h2>
+        <p>
+          Immagina la calle come una linea, con il sole a sinistra. Scegli{" "}
+          <b>un punto p</b> e <b>un minuto intero t tra 0 e 60</b>, estremi
+          inclusi. Possiamo aspettare quanto vogliamo, ma al momento dello
+          scatto dobbiamo essere pronti e ancora al sole.
+        </p>
+        <p>
+          Un palazzo in posizione x, alto h, fa ombra sul nostro punto se si
+          trova alla sua sinistra (<b>x &lt; p</b>) e vale questa condizione
         </p>
         <p>
           <code>60 × h ≥ (p − x) × (61 − t)</code>
         </p>
         <p>
-          Anche il bordo è in ombra. Per scattare, nessun palazzo a sinistra
-          deve coprire p. Puoi aspettare dopo l’arrivo. Lo scatto vale{" "}
-          <b>valore × (t + 1)</b>.
+          Basta l’ombra di un solo palazzo per rovinarmi la foto. Anche il bordo
+          conta come ombra. Se invece siamo al sole, lo scatto vale{" "}
+          <b>valore × (t + 1)</b> punti.
+        </p>
+        <h2>I miei appunti</h2>
+        <p>
+          La prima riga <code>N M</code> indica il numero di palazzi e di punti
+          per le foto. Seguono N righe <code>x h</code> per i palazzi e M righe{" "}
+          <code>p pronto valore</code> per i punti. Le due liste sono ordinate
+          per posizione crescente.
         </p>
         <p>
-          Prima riga <code>N M</code>. Seguono N palazzi <code>x h</code>, poi M
-          punti <code>p pronto valore</code>. “pronto” è il primo minuto in cui
-          puoi scattare, viaggio e preparazione inclusi. Ogni lista è ordinata
-          per posizione crescente.
+          <b>pronto</b> è il primo minuto in cui posso scattare in quel punto.
+          Ho già contato sia la camminata che il tempo che ci metto a sistemare
+          la macchina fotografica.
         </p>
         <p>
           N, M ≤ 20 000. Coordinate distinte tra 0 e 2 000 000, altezze e valori

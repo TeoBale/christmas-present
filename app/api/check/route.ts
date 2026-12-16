@@ -19,14 +19,12 @@ export async function POST(request: Request) {
   if (!correct) return Response.json({ correct: false })
   let note = ""
   if (solution.route) note = "Il nostro giro · " + solution.route.join(" → ")
-  else if (solution.plates)
+  else if (solution.courses)
     note =
       solution.answer +
-      " · Piatti " +
-      solution.plates.join(" e ") +
       " · " +
-      ((solution.cost ?? 0) / 100).toFixed(2).replace(".", ",") +
-      " €"
+      solution.courses +
+      " portate diverse · 15 € a testa"
   else note = "Scatto al minuto " + solution.t + " · Posizione " + solution.pos
-  return Response.json({ correct: true, note })
+  return Response.json({ correct: true, note, shot: solution.t })
 }

@@ -120,81 +120,61 @@ const names = [
 if (new Set(names.map((name) => name.toLowerCase())).size !== names.length)
   throw Error("Duplicate restaurant names")
 
-const budget = 3200,
-  day = 5
-seed = 20261225
-const menu = []
-const ranking = []
-for (let r = 0; r < names.length; r++) {
-  const dishes = Array.from({ length: r === 0 ? 20160 : 160 }, (_, i) => [
-    r,
-    i + 1,
-    650 + roll(2200),
-    100 + roll(9000),
-  ])
-  menu.push(...dishes)
-  dishes.sort((a, b) => a[2] - b[2])
-  let count = 0
-  let bestPair = { score: 0 }
-  const favorites = []
-  for (let i = 0; i < dishes.length; i++) {
-    const a = dishes[i]
-    favorites.push(!i || a[3] > favorites[i - 1][3] ? a : favorites[i - 1])
-    let lo = 0,
-      hi = i
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1
-      if (dishes[mid][2] + a[2] <= budget) lo = mid + 1
-      else hi = mid
-    }
-    count += lo
-    if (!lo) continue
-    const b = favorites[lo - 1]
-    const score = a[3] + b[3]
-    if (score > bestPair.score)
-      bestPair = {
-        score,
-        restaurant: r,
-        plates: [a[1], b[1]],
-        cost: a[2] + b[2],
-      }
-  }
-  if (count % 7 === day && bestPair.score) ranking.push(bestPair)
-}
-ranking.sort((a, b) => b.score - a.score)
-const [winner, runnerUp] = ranking
-if (!winner || winner.score === runnerUp?.score)
-  throw Error("Lunch needs one winning restaurant")
-
 function shuffle(items) {
   for (let i = items.length - 1; i > 0; i--) {
     const j = roll(i + 1)
     ;[items[i], items[j]] = [items[j], items[i]]
   }
 }
-shuffle(names)
-// Keep the first and last pages free of spoilers.
-seed = 189
-shuffle(menu)
-// Rename the unique winner without changing prices, votes or availability.
-const index = names.indexOf("DaMisu")
-;[names[index], names[winner.restaurant]] = [
-  names[winner.restaurant],
-  names[index],
-]
-const lunch = {
-  answer: names[winner.restaurant],
-  plates: winner.plates,
-  cost: winner.cost,
+// Find an assignment by letting earlier courses change their choice.
+function canOrder(courses) {
+  const assigned = new Map()
+  function place(course, seen) {
+    for (const dish of course) {
+      if (seen.has(dish)) continue
+      seen.add(dish)
+      if (!assigned.has(dish) || place(assigned.get(dish), seen)) {
+        assigned.set(dish, course)
+        return true
+      }
+    }
+    return false
+  }
+  return courses.every((course) => place(course, new Set()))
 }
-for (const row of menu) row[0] = names[row[0]]
+
+seed = 20261225
+shuffle(names)
+const menus = names.map((name) => {
+  const count = name === "DaMisu" ? 26 : 8 + roll(25)
+  // Even the impossible menus have enough distinct dishes overall.
+  for (let attempt = 0; attempt < 1000; attempt++) {
+    const dishes = Array.from({ length: count + 1 }, (_, i) => i + 1)
+    while (dishes.length < 2 * count) dishes.push(1 + roll(count + 1))
+    shuffle(dishes)
+    const courses = Array.from({ length: count }, (_, i) =>
+      dishes.slice(2 * i, 2 * i + 2)
+    )
+    if (courses.some(([a, b]) => a === b)) continue
+    const possible = canOrder(courses)
+    if (count >= 26 && possible !== (name === "DaMisu")) continue
+    return { name, courses, possible }
+  }
+  throw Error("Could not generate menu for " + name)
+})
+const [winner, runnerUp] = menus
+  .filter((menu) => menu.possible)
+  .sort((a, b) => b.courses.length - a.courses.length)
 if (
-  [...menu.slice(0, 1000), ...menu.slice(-1000)].some(
-    ([name]) => name === lunch.answer
-  )
+  winner.name !== "DaMisu" ||
+  winner.courses.length === runnerUp.courses.length
 )
-  throw Error("Spoiler near the edges of the input")
-save("pranzo", [[menu.length, budget, day], ...menu])
+  throw Error("Lunch needs one winning restaurant")
+const lunch = { answer: winner.name, courses: winner.courses.length }
+save("pranzo", [
+  [menus.length],
+  ...menus.flatMap(({ name, courses }) => [[name, courses.length], ...courses]),
+])
 
 // Keep the sunset input independent of the two preceding stops.
 seed = 2269707962

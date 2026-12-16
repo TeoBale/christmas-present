@@ -128,9 +128,77 @@
   }
 }
 
+.scene:has(.calle) {
+  background: #724467;
+}
+.scene > .calle {
+  width: max(100%, 55svh);
+}
+.solarDisk,
+.sunbeam,
+.wallShadow {
+  transition: transform 0.65s ease-out;
+}
+.dimming {
+  transition: opacity 0.65s ease-out;
+}
+.sunbeam {
+  transform-origin: 320px 518px;
+}
+.laundry {
+  transform-origin: 313px 100px;
+  animation: sway 4.5s ease-in-out infinite alternate;
+}
+.gondola {
+  animation: bob 4s ease-in-out infinite alternate;
+}
+.ripples {
+  animation: sparkle 2s ease-in-out infinite alternate;
+}
+.lamplight {
+  animation: lamp 3.5s ease infinite alternate;
+}
+.calle[data-solved="true"] :is(.laundry, .gondola, .ripples, .lamplight) {
+  animation-play-state: paused;
+}
+.flash {
+  animation: shutter 0.58s 0.68s both;
+}
+@keyframes shutter {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+}
+@keyframes lamp {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+@keyframes sway {
+  from {
+    transform: skewX(-3deg);
+  }
+  to {
+    transform: skewX(4deg);
+  }
+}
+@keyframes bob {
+  to {
+    transform: translate(6px, 3px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scene,
   .scene * {
     animation: none;
+    transition: none;
   }
 }

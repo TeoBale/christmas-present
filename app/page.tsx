@@ -29,8 +29,8 @@ const readingTimeMs = 3000
 const scenes = [
   ["Ciau, Pythonik!", "Ti ricordi il regalo dell’anno scorso?"],
   [
-    "Beh, quest’anno ho pensato…",
-    "Sarebbe carino rispettare questa nuova tradizione.",
+    "Quest’anno ho pensato…",
+    "e sarebbe carino trasformare questa in una nuova momotradizione.",
   ],
 ]
 

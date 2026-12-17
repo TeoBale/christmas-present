@@ -24,35 +24,40 @@ export const exampleMenus = [
 
 export const stops = [
   {
-    title: "Ci serve un bel piano!",
+    title: "Ci serve un bel PIANO!",
     file: "mattina",
     closing: {
       sticker: "snake_camel_agree",
       title: "Mi piace un sacco questo piano!",
       story:
-        "Grazie, slonedzko! Faccio sempre una fatica tremenda a decidere cosa fare, ma con te no :3 Ti ho promesso che non ti avrei rubato troppo tempo, quindi faccio ancora giusto un paio di foto e poi andiamo a mangiare!",
+        "Fanstastico! Mi piace molto il tuo piano, penso che questa sarà uan fantastica momo avventura :D",
     },
-    sticker: "worried_camel",
+    sticker: "camel",
     story:
-      "Come in ogni Momoavventura che si rispetti, io ho una gran voglia di fare qualcosa e tu mi aiuti a preparare un bel piano! Tranquilla, abbiamo tutto il viaggio in treno per decidere che giro fare.",
+      "Dobbiamo scegliere che giro fare e quindi mi serve un tui aiutino a prepare un piano della nostra giornata.",
     intro:
-      "Lo so che in questo periodo per te è particolarmente importante stare dentro ai tempi. Ti prometto che questa Momoavventura non ti ruberà troppo tempo ;)",
+      "Non ti preoccupare, è tutto calcolato, abbiamo tutto il viaggio in treno per decidere il nostro percorso.",
     rules: (
       <>
         <p>
-          Ho iniziato a segnarmi tutti i posti carini che potremmo vedere, con
-          scritto a fianco quanto sono carini. Ora mi manca solo capire quali
-          riusciamo a visitare e in che ordine.
+          Io ho già iniziato a segnarmi tutti i posti carini che potremmo vedere,
+          mi sono scritto a fianco quanto sembrano interessanti.
+          Ora ci manca solo capire quali riusciamo a visitare e in che ordine.
         </p>
         <p>
-          Scendiamo alla stazione <b>SF</b> alle 08:30. Per le 13:00 vorrei
+          Noi scendiamo alla stazione <b>SF</b> alle 08:30. Per le 13:00 vorrei
           essere nelle vie del centro <b>C</b>. Dicono che lì si mangi bene, si
           spenda poco e non sia troppo turistico. Tranquilla, l’ho visto su
           Instagram, mica me l’ha detto Verze.
         </p>
         <p>
-          Dopo pranzo ripartiamo da C alle 14:00. Alle 18:45 abbiamo il treno di
-          ritorno da SF.
+          So che sei tentata di guardare già in quale posto andare a mangiare ma
+          per ora devi resistere... Deve pur esserci qualcosa di non pianificato,
+          altrimenti non sarebbe una vera momo avventura :P
+        </p>
+        <p>
+          Dopo pranzo ripartiamo da <b>C</b> alle 14:00. Alle 18:45 abbiamo il treno di
+          ritorno da <b>SF</b>.
         </p>
         <h2>Il giro</h2>
         <p>
@@ -118,24 +123,24 @@ export const stops = [
   {
     title: "L’imbarazzo della scelta",
     file: "pranzo",
-    greeting: "Amore, guarda che figata!",
+    greeting: "Eccoci!",
     sticker: "snake_slurping_spaghetti",
     story:
-      "Vedi quei tavolini in piazzetta? Sono in comune tra tutti i ristoranti qui intorno! Ci sediamo dove vogliamo e con 15 € a testa ci portano un menù degustazione. Un sacco di assaggini e per una volta non devo passare mezz’ora a decidere cosa ordinare :3",
+      "Vedi quei tavolini in piazzetta? Da quello che leggevo online qui i tavoli sono in comune tra tutti i ristoranti che vedi qui intorno, ci possiamo sedere dove vogliamo e il menu ha un prezzo fisso di 15€ a testa indipendentemente dal ristorante da cui ordiniamo. La cosa bellissima è che tutti i menu sono dei menu degustazione!",
     followUp: {
-      title: "Ah. Cacchio.",
-      sticker: "worried_camel",
+      title: "Mmmm wow...",
+      sticker: "surprised_camel",
       story:
-        "Ho aperto il primo menù che c’era sul tavolo. Per ogni portata bisogna scegliere fra due piatti. Ho aperto il secondo… uguale. Amore, prima dovevo decidere una volta sola.",
+        "I piatti che passano sembra tutti veramente molto buoni, dobbiamo guardare i menu dei vari ristoranti per capire quale ci conviene sceglliere per assaggiare più piatti possibili !",
     },
     closing: {
-      sticker: "bear_snake_cuddle",
-      title: "Ma guarda chi c’è in cucina!",
+      sticker: "camel_snake_cuddle",
+      title: "Pitone pieno, pitone felice!",
       story:
-        "E io che pensavo che Misu passasse le giornate a dormire nel tuo letto… Invece si è aperto un ristorante a Venezia e non mi ha detto niente! Amore, dici che ci fa lo sconto famiglia?",
+        "Alla fine è proprio vero, siamo sempre fortunati con il cibo, anche se a dire la verità.. questa volta il nome era un po' una garanzia.",
     },
     intro:
-      "Senti, facciamo così. Scegliamo lo stesso menù e prendiamo le stesse cose, così non devo chiederti un boccone del tuo piatto ogni tre minuti.",
+      "Sarebbe bellissimo poter ordinare da due ristoranti diversi ma sul menu c'è scritto che dobbiamo ordinare dallo stesso T.T",
     rules: (
       <>
         <p>

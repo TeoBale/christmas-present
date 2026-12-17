@@ -47,4 +47,20 @@ const display = Fraunces({
   variable: "--font-display",
   weight: "600",
 })
-export const metadata = { title: "Buon Natale, Pythonik!" }
+
+const title = "Buon Natale, Pythonik!"
+const description = "Un regalo da Momo, da aprire sul computer."
+const domain =
+  process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL
+const siteUrl =
+  process.env.SITE_URL ??
+  (domain
+    ? `https://${domain}`
+    : `http://localhost:${process.env.PORT ?? 3000}`)
+
+export const metadata = {
+  metadataBase: new URL(siteUrl),
+  title,
+  description,
+  openGraph: { title, description, type: "website", locale: "it_IT" },
+}

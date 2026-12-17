@@ -266,6 +266,9 @@
 .stage[data-finale="true"] .sky {
   transform: translateY(100%);
 }
+.stage[data-finale="true"] .sky::before {
+  animation-play-state: paused;
+}
 .stage[data-finale="true"] .ornaments > g {
   transition-timing-function: cubic-bezier(0.64, -0.15, 0.42, 1);
 }
@@ -472,4 +475,29 @@
 .debug button:disabled {
   opacity: 0.35;
   cursor: default;
+}
+
+.desktop:has([data-focused]) .advance {
+  color: #fff4d8;
+}
+.replay {
+  position: absolute;
+  bottom: 4svh;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-weight: 600;
+  animation: arrive 0.5s 2s backwards;
+}
+.replay:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .replay {
+    animation: none;
+  }
 }

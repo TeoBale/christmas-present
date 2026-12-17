@@ -8,6 +8,7 @@ import {
   RotateCcw,
 } from "lucide-react"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { Ending, endingScenes } from "./ending"
 import { Opening, opening } from "./opening"
 import { City } from "./city"
 import { Ornaments } from "./decorations"
@@ -25,7 +26,14 @@ declare global {
   }
 }
 
-const scenes = [...opening, "mattina", "city", "pranzo", "tramonto"]
+const scenes = [
+  ...opening,
+  "mattina",
+  "city",
+  "pranzo",
+  "tramonto",
+  ...endingScenes,
+]
 const firstStop = opening.length
 
 function readPosition() {
@@ -100,9 +108,11 @@ function Trip() {
   const story =
     (note ? stop?.closing : followUp ? stop?.followUp : undefined) ?? stop
   const [minute, setMinute] = useState(36)
-  const landscape = index >= firstStop
-  const last = scene === "tramonto" && !!note
-  const readingTimeMs = last ? 6000 : 3000
+  const ending = endingScenes.includes(scene)
+  const landscape = index >= firstStop && !ending
+  const night = scene === "tramonto" && !!note
+  const last = scene === "photos"
+  const readingTimeMs = night ? 6000 : 3000
   function navigate(
     next: number,
     { problem = false, result = "", followUp = false, shot = 36 } = {}
@@ -173,10 +183,12 @@ function Trip() {
   return (
     <main
       className={styles.stage}
-      data-finale={index >= opening.indexOf("party")}
+      data-finale={
+        index >= opening.indexOf("party") && scene !== "dinner" && !last
+      }
       data-time={scene}
     >
-      <Ornaments scene={index} />
+      <Ornaments scene={scene === "dinner" ? 0 : index} />
       <div className={styles.sky} aria-hidden="true" />
       <div className={styles.mobile}>
         <Monitor size={40} strokeWidth={1.5} />
@@ -190,7 +202,7 @@ function Trip() {
       <div
         className={styles.desktop}
         data-landscape={landscape}
-        data-night={last}
+        data-night={night}
       >
         {landscape && (
           <div key={scene} className={scenery.scene} aria-hidden="true">
@@ -215,13 +227,15 @@ function Trip() {
         ) : (
           <>
             <div aria-live="polite" aria-atomic="true">
-              {scene === "city" ? (
+              {ending ? (
+                <Ending scene={scene} />
+              ) : scene === "city" ? (
                 <Story
                   sticker="cheeky_tongue_camel"
                   title="Siamo arrivati!"
                   story="Ormai la Momoavventura è iniziata già da un po’ e ti ho promesso che non ti avrei rubato troppo tempo. Quindi faccio giusto un paio di foto e poi andiamo a mangiare!"
                 />
-              ) : last ? (
+              ) : night ? (
                 <section className={styles.goodnight}>
                   <h1>
                     <em>Słoneczko</em> è già abbastanza luminoso di suo,
@@ -244,58 +258,60 @@ function Trip() {
                 <Opening key={scene} scene={opening[index]} />
               )}
             </div>
-            <button
-              ref={control}
-              type="button"
-              className={styles.advance}
-              disabled={!canAdvance}
-              onClick={advance}
-            >
-              <span className={styles.prompt}>
-                <svg
-                  width="20"
-                  height="27"
-                  viewBox="0 0 20 27"
-                  aria-label="Clic sinistro"
-                  role="img"
-                >
-                  <rect
-                    x="1"
-                    y="1"
-                    width="18"
-                    height="25"
-                    rx="9"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    fill="none"
-                  />
-                  <path d="M3 11V9A7 7 0 0 1 9 3V11Z" fill="currentColor" />
-                  <path
-                    d="M10 1V12H1M10 12H19"
-                    fill="none"
-                    stroke="currentColor"
-                  />
-                </svg>
-                <span>o</span>
-                <kbd>
-                  Invio <CornerDownLeft size={14} />
-                </kbd>
-                {last ? (
-                  <>
-                    <RotateCcw size={15} />
-                    Rivedi
-                  </>
-                ) : scene === "pranzo" && !note ? (
-                  followUp ? (
-                    "Sfoglia i menù"
-                  ) : (
-                    "Sediamoci!"
-                  )
-                ) : (
-                  "Continua"
-                )}
-              </span>
-            </button>
+            {last ? (
+              <button
+                key="replay"
+                type="button"
+                className={styles.replay}
+                onClick={advance}
+              >
+                <RotateCcw size={16} /> Rivedi
+              </button>
+            ) : (
+              <button
+                ref={control}
+                type="button"
+                className={styles.advance}
+                disabled={!canAdvance}
+                onClick={advance}
+              >
+                <span className={styles.prompt}>
+                  <svg
+                    width="20"
+                    height="27"
+                    viewBox="0 0 20 27"
+                    aria-label="Clic sinistro"
+                    role="img"
+                  >
+                    <rect
+                      x="1"
+                      y="1"
+                      width="18"
+                      height="25"
+                      rx="9"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      fill="none"
+                    />
+                    <path d="M3 11V9A7 7 0 0 1 9 3V11Z" fill="currentColor" />
+                    <path
+                      d="M10 1V12H1M10 12H19"
+                      fill="none"
+                      stroke="currentColor"
+                    />
+                  </svg>
+                  <span>o</span>
+                  <kbd>
+                    Invio <CornerDownLeft size={14} />
+                  </kbd>
+                  {scene === "pranzo" && !note
+                    ? followUp
+                      ? "Sfoglia i menù"
+                      : "Sediamoci!"
+                    : "Continua"}
+                </span>
+              </button>
+            )}
           </>
         )}
         {showDebug && (

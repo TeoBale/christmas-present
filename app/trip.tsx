@@ -10,36 +10,32 @@ import { Tasting } from "./tasting"
 import s from "./trip.module.css"
 
 export function Story({
-  step,
+  title,
+  greeting,
+  sticker,
+  story,
   note,
-  followUp,
 }: {
-  step: number
-  note: string
-  followUp: boolean
+  title: string
+  greeting?: string
+  sticker: string
+  story: string
+  note?: string
 }) {
-  const current = stops[step]
-  const stop = note
-    ? current.closing
-    : followUp && current.followUp
-      ? current.followUp
-      : current
   return (
     <section className={s.story} data-panel="true">
       {note && <div className={s.receipt}>✓ {note}</div>}
       <Image
         unoptimized
         priority
-        src={"/stickers/" + stop.sticker + ".avif"}
+        src={"/stickers/" + sticker + ".avif"}
         width={280}
         height={220}
         alt=""
         draggable={false}
       />
-      <h1>
-        {stop === current ? (current.greeting ?? current.title) : stop.title}
-      </h1>
-      <p>{stop.story}</p>
+      <h1>{greeting ?? title}</h1>
+      <p>{story}</p>
     </section>
   )
 }

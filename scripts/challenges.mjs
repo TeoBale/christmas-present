@@ -143,14 +143,28 @@ function canOrder(courses) {
   return courses.every((course) => place(course, new Set()))
 }
 
+const dishNames = `Carbonara Pizza Ravioli Lasagne Risotto Caponata Polenta
+Arancini Parmigiana Ribollita Cacciucco Panzanella Gnocchi Caprese
+Tortellini Ossobuco Bruschetta Focaccia Saltimbocca Canederli
+Amatriciana Farinata Polpette Frittata Minestrone Pizzoccheri
+Piadina Panzerotti Agnolotti FrittoMisto VitelloTonnato
+SardeInSaor PastaEFagioli SpaghettiAlleVongole RisiEBisi`.split(/\s+/)
+if (new Set(dishNames).size !== dishNames.length)
+  throw Error("Duplicate dish names")
+
 seed = 20261225
 shuffle(names)
-const menus = names.map((name) => {
+const menus = names.map((name, index) => {
   const count = name === "DaMisu" ? 26 : 8 + roll(25)
+  if (count + 1 > dishNames.length) throw Error("Not enough dishes")
+  const options = Array.from(
+    { length: count + 1 },
+    (_, i) => dishNames[(index + i) % dishNames.length]
+  )
   // Even the impossible menus have enough distinct dishes overall.
   for (let attempt = 0; attempt < 1000; attempt++) {
-    const dishes = Array.from({ length: count + 1 }, (_, i) => i + 1)
-    while (dishes.length < 2 * count) dishes.push(1 + roll(count + 1))
+    const dishes = [...options]
+    while (dishes.length < 2 * count) dishes.push(options[roll(options.length)])
     shuffle(dishes)
     const courses = Array.from({ length: count }, (_, i) =>
       dishes.slice(2 * i, 2 * i + 2)

@@ -158,19 +158,39 @@
 .lamplight {
   animation: lamp 3.5s ease infinite alternate;
 }
-.calle[data-solved="true"] :is(.laundry, .gondola, .ripples, .lamplight) {
-  animation-play-state: paused;
+.calle[data-solved="true"] .camera {
+  transform: translateY(600px);
+  animation: fromOrigin 3.8s 1.8s cubic-bezier(0.45, 0, 0.21, 1) backwards;
 }
-.flash {
-  animation: shutter 0.58s 0.68s both;
+.calle[data-solved="true"] .settingSun {
+  animation: fromOrigin 2.25s 0.65s ease-in backwards;
 }
-@keyframes shutter {
-  0%,
-  100% {
-    opacity: 0;
+.nightSky {
+  animation: reveal 2.9s 0.85s both;
+}
+.calle[data-solved="true"] .street {
+  filter: brightness(0.38) saturate(0.7);
+  animation: darken 2.9s 0.85s backwards;
+}
+.windowLight {
+  animation: reveal 1.15s 2.45s both;
+}
+.twinkle {
+  animation: twinkle 1.8s ease-in-out alternate infinite;
+}
+@keyframes twinkle {
+  to {
+    opacity: 0.35;
   }
-  10% {
-    opacity: 1;
+}
+@keyframes fromOrigin {
+  from {
+    transform: translateY(0);
+  }
+}
+@keyframes darken {
+  from {
+    filter: brightness(1) saturate(1);
   }
 }
 @keyframes lamp {
@@ -198,7 +218,7 @@
 @media (prefers-reduced-motion: reduce) {
   .scene,
   .scene * {
-    animation: none;
+    animation: none !important;
     transition: none;
   }
 }

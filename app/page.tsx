@@ -1,6 +1,5 @@
 "use client"
 
-import Image from "next/image"
 import {
   ChevronLeft,
   ChevronRight,
@@ -9,6 +8,8 @@ import {
   RotateCcw,
 } from "lucide-react"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { Opening, opening } from "./opening"
+import { City } from "./city"
 import { Ornaments } from "./decorations"
 import { Problem, Story } from "./trip"
 import { Calle } from "./calle"
@@ -24,56 +25,38 @@ declare global {
   }
 }
 
-const readingTimeMs = 3000
-
-const scenes = [
-  ["Ciau, Pythonik!", "Ti ricordi il regalo dell’anno scorso?"],
-  [
-    "Quest’anno ho pensato…",
-    "e sarebbe carino trasformare questa in una nuova momotradizione.",
-  ],
-]
-
-function Words({ text, delay }: { text: string; delay: number }) {
-  return text.split(" ").map((word, i) => (
-    <span key={i} style={{ animationDelay: delay + i * 95 + "ms" }}>
-      {word}{" "}
-    </span>
-  ))
-}
+const scenes = [...opening, "mattina", "city", "pranzo", "tramonto"]
+const firstStop = opening.length
 
 function readPosition() {
   try {
     const saved = JSON.parse(localStorage.getItem("momo-trip") ?? "null")
     // Earlier saves pointed at the next intro and had two lunch problems.
     if (saved && !saved.version && Number.isInteger(saved.next)) {
-      const oldStep = saved.next - scenes.length - 1
+      const oldStep = saved.next - 3
       if (oldStep >= 2) saved.next--
       if (oldStep === 2) saved.result = ""
       if (saved.result) saved.next--
     }
-    if (
-      Number.isInteger(saved?.next) &&
-      saved.next > scenes.length &&
-      saved.next <= scenes.length + stops.length
-    ) {
-      const { next, problem } = saved
-      let result = saved.result
-      // Retain completed stops without showing receipts from the old inputs.
+    // Versions 1–4 stored the three challenges at indices 3, 4 and 5.
+    const scene =
+      saved?.version === 5 ? saved.scene : stops[saved?.next - 3]?.file
+    const index = scenes.indexOf(scene)
+    if (index >= firstStop) {
+      const stop = stops.find((stop) => stop.file === scene)
+      const problem = !!stop && saved.problem === true
+      let result = stop ? saved.result : ""
       if (result && (saved.version ?? 0) < 4) {
-        if (saved.version !== 3 && next === scenes.length + 1)
+        if (saved.version !== 3 && scene === "mattina")
           result = "Giro organizzato"
-        if (next === scenes.length + 2) result = "Pranzo scelto"
+        if (scene === "pranzo") result = "Pranzo scelto"
       }
       return {
-        index: next,
+        index,
         shot: typeof saved.shot === "number" ? saved.shot : 36,
         followUp:
-          saved.followUp === true &&
-          !problem &&
-          !result &&
-          !!stops[next - scenes.length - 1].followUp,
-        solving: problem === true,
+          saved.followUp === true && !problem && !result && !!stop?.followUp,
+        solving: problem,
         note: typeof result === "string" ? result : "",
       }
     }
@@ -112,10 +95,14 @@ function Trip() {
 
   const control = useRef<HTMLButtonElement>(null)
   const scene = scenes[index]
-  const step = index - scenes.length - 1
+  const step = stops.findIndex((stop) => stop.file === scene)
+  const stop = stops[step]
+  const story =
+    (note ? stop?.closing : followUp ? stop?.followUp : undefined) ?? stop
   const [minute, setMinute] = useState(36)
-  const landscape = step >= 0
-  const last = step === stops.length - 1 && !!note
+  const landscape = index >= firstStop
+  const last = scene === "tramonto" && !!note
+  const readingTimeMs = last ? 6000 : 3000
   function navigate(
     next: number,
     { problem = false, result = "", followUp = false, shot = 36 } = {}
@@ -125,11 +112,18 @@ function Trip() {
     setCanAdvance(false)
     window.scrollTo(0, 0)
     try {
-      if (next <= scenes.length) localStorage.removeItem("momo-trip")
+      if (next < firstStop) localStorage.removeItem("momo-trip")
       else
         localStorage.setItem(
           "momo-trip",
-          JSON.stringify({ version: 4, next, problem, result, followUp, shot })
+          JSON.stringify({
+            version: 5,
+            scene: scenes[next],
+            problem,
+            result,
+            followUp,
+            shot,
+          })
         )
     } catch {
       /* Storage can be disabled. */
@@ -139,16 +133,17 @@ function Trip() {
   function advance() {
     if (last) navigate(0)
     else if (step >= 0 && !note) {
-      if (stops[step].followUp && !followUp) navigate(index, { followUp: true })
+      if (stop.followUp && !followUp) navigate(index, { followUp: true })
       else navigate(index, { problem: true })
     } else navigate(index + 1)
   }
 
   function previous() {
     if (note) navigate(index, { problem: true })
-    else if (solving) navigate(index, { followUp: !!stops[step].followUp })
+    else if (solving) navigate(index, { followUp: !!stop.followUp })
     else if (followUp) navigate(index)
-    else if (step > 0) navigate(index - 1, { result: "Debug" })
+    else if (stops.some((stop) => stop.file === scenes[index - 1]))
+      navigate(index - 1, { result: "Debug" })
     else navigate(index - 1)
   }
 
@@ -156,7 +151,7 @@ function Trip() {
     if (solving) return
     const timer = window.setTimeout(() => setCanAdvance(true), readingTimeMs)
     return () => window.clearTimeout(timer)
-  }, [index, solving, followUp])
+  }, [index, solving, followUp, readingTimeMs])
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -178,8 +173,8 @@ function Trip() {
   return (
     <main
       className={styles.stage}
-      data-finale={index >= scenes.length}
-      data-time={stops[step]?.file ?? ""}
+      data-finale={index >= opening.indexOf("party")}
+      data-time={scene}
     >
       <Ornaments scene={index} />
       <div className={styles.sky} aria-hidden="true" />
@@ -192,12 +187,17 @@ function Trip() {
         </p>
         <p>Ti aspetto lì ❤️</p>
       </div>
-      <div className={styles.desktop} data-landscape={landscape}>
+      <div
+        className={styles.desktop}
+        data-landscape={landscape}
+        data-night={last}
+      >
         {landscape && (
-          <div key={step} className={scenery.scene} aria-hidden="true">
-            {step === 0 && <Railway />}
-            {step === 1 && <Osteria solved={!!note} />}
-            {step === 2 && (
+          <div key={scene} className={scenery.scene} aria-hidden="true">
+            {scene === "mattina" && <Railway />}
+            {scene === "city" && <City />}
+            {scene === "pranzo" && <Osteria />}
+            {scene === "tramonto" && (
               <Calle
                 solved={!!note}
                 minute={note ? shot : solving ? minute : followUp ? 26 : 12}
@@ -215,56 +215,33 @@ function Trip() {
         ) : (
           <>
             <div aria-live="polite" aria-atomic="true">
-              {step >= 0 ? (
+              {scene === "city" ? (
                 <Story
-                  key={followUp ? "follow-up" : index}
-                  step={step}
-                  note={note}
-                  followUp={followUp}
+                  sticker="cheeky_tongue_camel"
+                  title="Siamo arrivati!"
+                  story="Ormai la Momoavventura è iniziata già da un po’ e ti ho promesso che non ti avrei rubato troppo tempo. Quindi faccio giusto un paio di foto e poi andiamo a mangiare!"
                 />
-              ) : index === scenes.length ? (
-                <>
-                  <h1 className={styles.title}>
-                    <span>Benvenuto in una nuova</span>{" "}
-                    <strong>MOMOAVVENTURA</strong>{" "}
-                    <span className={styles.edition}>natalizia</span>
-                  </h1>
-                  <Image
-                    className={styles.party}
-                    src="/stickers/camel_snake_party.avif"
-                    alt="Momo e Pythonik festeggiano insieme"
-                    width={1448}
-                    height={1086}
-                    priority
-                    unoptimized
-                    draggable={false}
-                  />
-                </>
-              ) : (
-                <div className={styles.scene} key={index}>
-                  <div className={styles.art}>
-                    <Image
-                      src={index === 0 ? "/gift.svg" : "/stickers/camel.avif"}
-                      alt={
-                        index === 0 ? "Il pacchetto dell’anno scorso" : "Momo"
-                      }
-                      fill
-                      unoptimized
-                      priority
-                      draggable={false}
-                    />
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </div>
+              ) : last ? (
+                <section className={styles.goodnight}>
                   <h1>
-                    <Words text={scene[0]} delay={220} />
+                    <em>Słoneczko</em> è già abbastanza luminoso di suo,
                   </h1>
                   <p>
-                    <Words text={scene[1]} delay={index === 0 ? 780 : 1040} />
+                    anche senza il sole le tue foto mi piacciono sempre
+                    tantissimo.
                   </p>
-                </div>
+                  <svg viewBox="0 0 64 48" aria-hidden="true">
+                    <path d="M32 43C21 34 3 21 9 10C14 1 27 9 31 18C36 4 54 -1 55 12C56 22 42 36 27 44" />
+                  </svg>
+                </section>
+              ) : landscape ? (
+                <Story
+                  key={followUp ? "follow-up" : scene}
+                  {...story}
+                  note={note}
+                />
+              ) : (
+                <Opening key={scene} scene={opening[index]} />
               )}
             </div>
             <button
@@ -308,7 +285,7 @@ function Trip() {
                     <RotateCcw size={15} />
                     Rivedi
                   </>
-                ) : stops[step]?.file === "pranzo" && !note ? (
+                ) : scene === "pranzo" && !note ? (
                   followUp ? (
                     "Sfoglia i menù"
                   ) : (

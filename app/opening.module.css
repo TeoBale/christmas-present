@@ -107,8 +107,43 @@
     serif;
   letter-spacing: -0.045em;
 }
-.scene:has(img[src*="camel"]) h1 {
-  font-size: min(5vw, 7.5vh);
+.scene[data-opening="tradition"] h1 {
+  font-size: min(4.2vw, 6.6vh);
+}
+.scene[data-opening="tradition"] p {
+  white-space: nowrap;
+}
+.tradition {
+  display: inline-block;
+  color: #bf352e;
+  font-family: var(--font-handwriting), cursive;
+  font-size: inherit;
+  font-size-adjust: 0.48;
+  font-weight: 700;
+  line-height: 1;
+  animation: arrive 0.55s 1.65s both;
+}
+.scene[data-opening="worry"] .art {
+  height: min(33vh, 26vw);
+}
+.scene[data-opening="promise"] {
+  width: min(82vw, 1000px);
+  text-wrap: balance;
+}
+.scene[data-opening="promise"] h1 {
+  font-size: min(4.6vw, 7vh);
+  animation: arrive 0.5s 0.3s both;
+}
+.scene[data-opening="promise"] p {
+  font-size: clamp(18px, 1.76vw, 30px);
+  line-height: 1.45;
+  animation: arrive 0.5s 0.85s both;
+}
+.scene[data-opening="promise"] p:last-child {
+  max-width: 62ch;
+  margin: 3vh auto 0;
+  font-size: clamp(16px, 1.36vw, 23px);
+  animation-delay: 1.95s;
 }
 .stage p {
   font-size: clamp(19px, 1.95vw, 32px);
@@ -265,7 +300,114 @@
   margin: 3vh auto 5vh;
   animation: arrive 0.55s 2.15s cubic-bezier(0.2, 1.52, 0.42, 1) both;
 }
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, black 10%, #0006 38% 62%, black 90%);
+}
+.confetti i {
+  position: absolute;
+  top: -24px;
+  width: clamp(6px, 0.55vw, 11px);
+  aspect-ratio: 0.56;
+  background: #e6a024;
+  animation: fall linear infinite both;
+}
+.confetti i:nth-child(3n) {
+  background: #ce4235;
+  border-radius: 100% 0;
+}
+.confetti i:nth-child(4n) {
+  background: #327362;
+  aspect-ratio: 1;
+}
+.confetti i:nth-child(5n) {
+  background: #ffce58;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.confetti i:nth-child(even) {
+  scale: -1 1;
+}
+@keyframes fall {
+  0% {
+    transform: translate(0, 0) rotate(25deg);
+  }
+  35% {
+    transform: translate(3vw, 38vh) rotate(184deg) rotateY(290deg);
+  }
+  70% {
+    transform: translate(-2vw, 76vh) rotate(310deg) rotateY(580deg);
+  }
+  100% {
+    transform: translate(1vw, 110vh) rotate(465deg) rotateY(820deg);
+  }
+}
+.desktop[data-landscape][data-night="true"] {
+  background: #161938;
+  color: #fff4d8;
+  animation: twilight 2.8s both;
+}
+@keyframes twilight {
+  from {
+    background: #fffcf3;
+  }
+  42% {
+    background: #875268;
+  }
+}
+.goodnight {
+  margin: 0 auto;
+  padding: 3vh 4vw 10vh;
+  max-width: 760px;
+  text-wrap: balance;
+}
+.goodnight h1 {
+  font-size: clamp(31px, 3.2vw, 62px);
+  animation: arrive 0.9s 2.35s both;
+}
+.goodnight em {
+  display: block;
+  margin-bottom: 0.18em;
+  font:
+    700 min(7vw, 12vh)/1 var(--font-handwriting),
+    cursive;
+  color: #ffd688;
+  rotate: -4deg;
+}
+.goodnight p {
+  margin-top: 3vh;
+  font-size: clamp(18px, 1.65vw, 28px);
+  line-height: 1.55;
+  animation: arrive 0.8s 3.6s both;
+}
+.goodnight svg {
+  width: min(4vw, 7vh);
+  margin: 4vh auto 0;
+  fill: none;
+  stroke: #ffa08b;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 165;
+  animation: draw 0.95s 4.65s both;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 165;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+  .scene[data-opening] > *,
+  .tradition,
+  .desktop[data-night="true"],
+  .goodnight > * {
+    animation: none !important;
+  }
   .ornaments > g,
   .stage::before,
   .sky {
@@ -296,7 +438,7 @@
 
 .desktop[data-landscape="true"] {
   --view: clamp(36vw, calc(100vw - 600px), 50vw);
-  background: #fffcf3;
+  background-color: #fffcf3;
   padding-left: var(--view);
   grid-template-columns: minmax(0, 1fr);
 }

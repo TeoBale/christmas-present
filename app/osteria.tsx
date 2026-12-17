@@ -122,7 +122,7 @@ function Side({ right = false }: { right?: boolean }) {
   )
 }
 
-function Trattoria({ solved }: { solved: boolean }) {
+function Trattoria() {
   return (
     <g>
       <path d="M153 190H487V536H153Z" fill="#f8b451" />
@@ -168,7 +168,7 @@ function Trattoria({ solved }: { solved: boolean }) {
         textAnchor="middle"
         fontFamily="var(--font-display), serif"
       >
-        {solved ? "Da Misu" : "Bacaro"}
+        Da Misu
       </text>
       <path d="M212 361h20m176 0h20" stroke="#edb976" strokeWidth="2" />
       {[183, 282, 381].map((x, i) => (
@@ -294,7 +294,7 @@ function Furniture() {
   )
 }
 
-export function Osteria({ solved }: { solved: boolean }) {
+export function Osteria() {
   return (
     <svg viewBox="0 0 640 800" aria-hidden="true">
       <Furniture />
@@ -317,7 +317,7 @@ export function Osteria({ solved }: { solved: boolean }) {
           <path key={y} d={`M0 ${y}h640`} />
         ))}
       </g>
-      <Trattoria solved={solved} />
+      <Trattoria />
       <Side />
       <Side right />
       <path

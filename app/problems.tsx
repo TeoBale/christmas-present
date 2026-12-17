@@ -4,20 +4,20 @@ export const exampleMenus = [
   {
     name: "DaBepi",
     courses: [
-      [1, 2],
-      [2, 3],
-      [3, 1],
-      [1, 4],
+      ["Carbonara", "Pizza"],
+      ["Pizza", "Ravioli"],
+      ["Ravioli", "Carbonara"],
+      ["Carbonara", "Lasagne"],
     ],
   },
   {
     name: "OsteriaDelPonte",
     courses: [
-      [1, 2],
-      [2, 3],
-      [3, 1],
-      [2, 1],
-      [4, 5],
+      ["Carbonara", "Pizza"],
+      ["Pizza", "Ravioli"],
+      ["Ravioli", "Carbonara"],
+      ["Pizza", "Carbonara"],
+      ["Lasagne", "Risotto"],
     ],
   },
 ]
@@ -30,11 +30,11 @@ export const stops = [
       sticker: "snake_camel_agree",
       title: "Mi piace un sacco questo piano!",
       story:
-        "Fanstastico! Mi piace molto il tuo piano, penso che questa sarà uan fantastica momo avventura :D",
+        "Fantastico! Mi piace molto il tuo piano, penso che questa sarà una fantastica Momoavventura :D",
     },
     sticker: "camel",
     story:
-      "Dobbiamo scegliere che giro fare e quindi mi serve un tui aiutino a prepare un piano della nostra giornata.",
+      "Dobbiamo scegliere che giro fare e quindi mi serve un tuo aiutino a preparare un piano della nostra giornata.",
     intro:
       "Non ti preoccupare, è tutto calcolato, abbiamo tutto il viaggio in treno per decidere il nostro percorso.",
     rules: (
@@ -131,7 +131,7 @@ export const stops = [
       title: "Mmmm wow...",
       sticker: "surprised_camel",
       story:
-        "I piatti che passano sembra tutti veramente molto buoni, dobbiamo guardare i menu dei vari ristoranti per capire quale ci conviene sceglliere per assaggiare più piatti possibili !",
+        "I piatti che passano sembrano tutti veramente molto buoni, dobbiamo guardare i menu dei vari ristoranti per capire quale ci conviene scegliere per assaggiare più piatti possibili !",
     },
     closing: {
       sticker: "camel_snake_cuddle",
@@ -158,16 +158,18 @@ export const stops = [
           La prima riga contiene il numero di ristoranti <code>R</code>. Per
           ciascuno trovi una riga <code>nome N</code> con il nome del locale e
           il numero di portate. Seguono N righe <code>A B</code>, una per
-          portata. A e B sono i codici di due piatti diversi.
+          portata. A e B sono i nomi di due piatti diversi, separati da uno
+          spazio.
         </p>
         <p>
-          Nello stesso menù, lo stesso codice indica sempre lo stesso piatto.
-          Ogni locale ha un nome unico di sole lettere, senza spazi. C’è un
-          unico vincitore. Scrivi il suo <b>nome</b> come compare nel file.
+          I nomi dei piatti e dei locali contengono solo lettere, senza spazi.
+          Se un piatto ricompare, il suo nome è scritto sempre allo stesso modo.
+          Ogni locale ha un nome unico. C’è un solo vincitore. Scrivi il suo{" "}
+          <b>nome</b> come compare nel file.
         </p>
         <p>
           1 ≤ R ≤ 1 000. Ogni menù ha almeno una portata. In tutto ci sono al
-          massimo 100 000 portate. I codici sono interi da 1 a 100 000.
+          massimo 100 000 portate.
         </p>
       </>
     ),
@@ -187,7 +189,7 @@ export const stops = [
         calculation: "4 portate",
         text: (
           <>
-            Carbonara, pizza, ravioli e sushi. Quattro assaggi, tutti diversi!
+            Carbonara, pizza, ravioli e lasagne. Quattro assaggi, tutti diversi!
           </>
         ),
       },
@@ -208,12 +210,6 @@ export const stops = [
   {
     title: "Ancora una foto",
     file: "tramonto",
-    closing: {
-      sticker: "camel_snake_cuddle",
-      title: "Questa la tengo.",
-      story:
-        "Hai trovato l’ultimo minuto di luce buona. E io, mentre ti facevo la foto, pensavo già di chiederti di rimanere lì ancora un po’. Mi piace da morire andare in giro con te.",
-    },
     sticker: "romantic_camel",
     greeting: "Fermaaa! Ferma così… Che figata! Che bella la luce così!",
     followUp: {

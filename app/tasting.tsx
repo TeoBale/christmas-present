@@ -2,11 +2,11 @@ import { useState } from "react"
 import { exampleMenus } from "./problems"
 import s from "./trip.module.css"
 
-const dishes = ["", "Carbonara", "Pizza", "Ravioli", "Sushi", "Ramen"]
-
 function Menu({ name, courses }: (typeof exampleMenus)[number]) {
-  const [choices, setChoices] = useState<number[]>([])
-  const repeated = choices.find((id, i) => id && choices.indexOf(id) !== i)
+  const [choices, setChoices] = useState<string[]>([])
+  const repeated = choices.find(
+    (dish, i) => dish && choices.indexOf(dish) !== i
+  )
   const remaining = courses.length - choices.filter(Boolean).length
   return (
     <fieldset className={s.menu}>
@@ -14,23 +14,24 @@ function Menu({ name, courses }: (typeof exampleMenus)[number]) {
       {courses.map((pair, i) => (
         <div key={i} role="group" aria-label={"Portata " + (i + 1)}>
           {i + 1}.
-          {pair.map((id) => {
-            const selected = choices[i] === id
+          {pair.map((dish) => {
+            const selected = choices[i] === dish
             const duplicate =
-              selected && choices.indexOf(id) !== choices.lastIndexOf(id)
+              selected && choices.indexOf(dish) !== choices.lastIndexOf(dish)
             return (
               <button
                 type="button"
-                key={id}
+                key={dish}
                 aria-pressed={selected}
                 data-duplicate={duplicate}
                 onClick={() => {
                   const next = [...choices]
-                  next[i] = selected ? 0 : id
+                  next[i] = selected ? "" : dish
                   setChoices(next)
                 }}
               >
-                {duplicate ? "×" : selected ? "✓" : id} {dishes[id]}
+                {duplicate ? "× " : selected ? "✓ " : ""}
+                {dish}
               </button>
             )
           })}
@@ -38,7 +39,7 @@ function Menu({ name, courses }: (typeof exampleMenus)[number]) {
       ))}
       <output aria-live="polite">
         {repeated
-          ? dishes[repeated] + " compare più volte!"
+          ? "Piatto ripetuto · " + repeated
           : remaining
             ? "Portate da scegliere · " + remaining
             : "Tutti piatti diversi!"}

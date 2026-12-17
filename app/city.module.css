@@ -1,0 +1,29 @@
+@media (prefers-reduced-motion: no-preference) {
+  .glints {
+    animation: shimmer 2.8s ease-in-out infinite alternate;
+  }
+  .gondola {
+    animation: drift 5s ease-in-out infinite alternate;
+    transform-origin: 320px 600px;
+  }
+  .gulls {
+    animation: soar 12s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    opacity: 0.6;
+    transform: translateX(10px);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translate(10px, 5px) rotate(1.6deg);
+  }
+}
+@keyframes soar {
+  to {
+    transform: translate(-45px, -20px);
+  }
+}

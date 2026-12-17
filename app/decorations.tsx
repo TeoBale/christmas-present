@@ -65,3 +65,20 @@ export function Ornaments({ scene }: { scene: number }) {
     </svg>
   )
 }
+
+export function Confetti() {
+  return (
+    <div className={styles.confetti} aria-hidden="true">
+      {Array.from({ length: 76 }, (_, i) => (
+        <i
+          key={i}
+          style={{
+            left: ((i * 37) % 101) + "%",
+            animationDelay: 0.9 + ((i * 67) % 340) / 100 + "s",
+            animationDuration: 3.3 + ((i * 31) % 220) / 100 + "s",
+          }}
+        />
+      ))}
+    </div>
+  )
+}

@@ -249,8 +249,80 @@ function Lantern() {
   )
 }
 
+function litWindow(center: number, width: number) {
+  const left = center - width
+  const right = center + width
+  return (
+    band(left, center - 2, 244, 267) +
+    band(center + 2, right, 244, 267) +
+    band(left, center - 2, 270, 293) +
+    band(center + 2, right, 270, 293)
+  )
+}
+
+function NightSky() {
+  return (
+    <g className={s.nightSky}>
+      <defs>
+        <linearGradient
+          id="midnight"
+          x2="0"
+          y2="180"
+          gradientUnits="userSpaceOnUse"
+          y1="-600"
+        >
+          <stop stopColor="#111536" />
+          <stop offset=".46" stopColor="#222854" />
+          <stop offset=".8" stopColor="#515285" />
+          <stop offset="1" stopColor="#ab647b" />
+        </linearGradient>
+        <radialGradient id="moonlight">
+          <stop stopColor="#ffde9a" stopOpacity=".4" />
+          <stop offset="1" stopColor="#ffdda6" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <path d="M-20 -1000H660V420H-20Z" fill="url(#midnight)" />
+      <g fill="#fff3cd">
+        {Array.from({ length: 170 }, (_, i) => (
+          <circle
+            key={i}
+            cx={(i * 197 + i * i * 7) % 641}
+            cy={85 - ((i * 339 + i * i) % 919)}
+            r={0.65 + (i % 5) * 0.26}
+            opacity={0.4 + (i % 4) * 0.18}
+          />
+        ))}
+        {[
+          [124, -423],
+          [251, -364],
+          [291, -151],
+          [469, -218],
+          [422, -499],
+          [204, -44],
+          [538, -541],
+          [210, -252],
+          [370, -95],
+          [332, -611],
+        ].map(([x, y], i) => (
+          <path
+            key={x}
+            d={`M${x} ${y - 9}q1 8 6 9q-5 1 -6 9q-1 -8 -6 -9q5 -1 6 -9`}
+            className={s.twinkle}
+            style={{ animationDelay: -i * 0.41 + "s" }}
+          />
+        ))}
+      </g>
+      <g transform="translate(372 -289)">
+        <circle r="124" fill="url(#moonlight)" />
+        <path d="M12 -43A45 45 0 1 0 44 14A38 38 0 0 1 12 -43" fill="#ffebae" />
+      </g>
+    </g>
+  )
+}
+
 export function Calle({ minute, solved }: { minute: number; solved: boolean }) {
   const progress = minute / 60
+  const sunY = 211 + 162 * progress
   return (
     <svg
       className={s.calle}
@@ -316,125 +388,132 @@ export function Calle({ minute, solved }: { minute: number; solved: boolean }) {
           <use href="#calle-flowers" x="-54" y="-62" />
         </g>
       </defs>
-      <path d="M-480 -450H1120V420H-480Z" fill="url(#evening)" />
-      <g
-        className={s.solarDisk}
-        style={{ transform: `translate(295px,${211 + 162 * progress}px)` }}
-      >
-        <circle r="151" fill="url(#sunHalo)" />
-        <circle r="48" fill="#fff5b4" />
-      </g>
-      <path
-        d="M196 304Q241 292 252 300L309 304M391 268L461 258L480 268"
-        fill="#ffe6aa"
-        opacity=".7"
-      />
-      <path
-        d="M324 202q12 -1 18 9q7 -10 17 -10M370 225q9 -1 13 7q4 -7 13 -7"
-        fill="none"
-        stroke="#773950"
-        strokeWidth="3"
-      />
-      <Shore />
-      <Lagoon />
-      <path d="M-640 518H1280V1800H-640" fill="#754562" />
-      <path d="M222 518H418" stroke="#ffd28a" strokeWidth="8" />
-      <path
-        className={s.sunbeam}
-        d="M227 518H418L1135 1620H445Z"
-        fill="url(#lightPath)"
-        style={{ transform: `skewX(${-14 + progress * 44}deg)` }}
-      />
-      <g stroke="#63374d" opacity=".48" strokeWidth="2">
-        {[-6, -4, -2, 0, 2, 4, 6].map((i) => (
-          <path key={i} d={`M${320 + i * 16} 518l${i * 128} 800`} />
-        ))}
-        {[518, 537, 562, 597, 649, 723, 834, 1020].map((y) => (
-          <path key={y} d={`M-300 ${y}h1240`} />
-        ))}
-      </g>
-      <House near={false} lit={false} />
-      <House near lit={false} />
-      <g transform="translate(640 0) scale(-1 1)">
-        <House near={false} lit />
-        <House near lit />
-        <g clipPath="url(#lit-facades)">
-          <path
-            d="M0 -320H220V155L0 576Z"
-            fill="#592d50"
-            opacity=".57"
-            className={s.wallShadow}
-            style={{ transform: `translateY(${progress * 114}px)` }}
-          />
+      <g className={s.camera}>
+        <path d="M-480 -450H1120V420H-480Z" fill="url(#evening)" />
+        <g
+          className={s.settingSun}
+          style={{
+            transform: solved ? `translateY(${470 - sunY}px)` : undefined,
+          }}
+        >
+          <g
+            className={s.solarDisk}
+            style={{ transform: `translate(295px,${sunY}px)` }}
+          >
+            <circle r="151" fill="url(#sunHalo)" />
+            <circle r="48" fill="#fff5b4" />
+          </g>
         </g>
-      </g>
-      <path d="M-100 -200H0V740H-100ZM640 -200H740V740H640Z" fill="#432b45" />
-      <path
-        d="M115 682l48 32 31 51 -76 -44Z M425 553l48 73 87 18 -59 -38Z"
-        fill="#542947"
-        opacity=".28"
-      />
-      <Lantern />
-      <path
-        d="M98 11Q321 185 573 45"
-        stroke="#462b42"
-        strokeWidth="3"
-        fill="none"
-      />
-      <g className={s.laundry}>
         <path
-          d="M233 88Q266 97 300 102L292 185Q254 184 218 168Z"
-          fill="#ffd7a0"
+          d="M196 304Q241 292 252 300L309 304M391 268L461 258L480 268"
+          fill="#ffe6aa"
+          opacity=".7"
         />
         <path
-          d="M222 151L292 168M221 158L292 175"
+          d="M324 202q12 -1 18 9q7 -10 17 -10M370 225q9 -1 13 7q4 -7 13 -7"
           fill="none"
-          stroke="#dd6c53"
+          stroke="#773950"
           strokeWidth="3"
         />
-        <path
-          d="M322 103L343 104Q352 119 365 103H387L406 131L387 143L379 134L380 172L329 175L330 135L320 145L302 130Z"
-          fill="#ffcc87"
-        />
-      </g>
-      <path
-        d="M241 84l-3 15m55 -6l-2 15m39 -12v14m51 -14v14"
-        stroke="#783844"
-        strokeWidth="4"
-      />
-      <use href="#pot" transform="translate(177 587) scale(.5)" />
-      <use href="#pot" transform="translate(491 609) scale(.61)" />
-      <use href="#pot" transform="translate(70 726) scale(1.05)" />
-      <use href="#pot" transform="translate(595 779) scale(1.16)" />
-      <rect
-        x="-300"
-        y="-600"
-        width="1240"
-        height="2300"
-        fill="#431249"
-        className={s.dimming}
-        style={{ opacity: progress * 0.13 }}
-      />
-      {solved && (
-        <g>
+        {solved && <NightSky />}
+        <g className={s.street}>
+          <Shore />
+          <Lagoon />
+          <path d="M-640 518H1280V1800H-640" fill="#754562" />
+          <path d="M222 518H418" stroke="#ffd28a" strokeWidth="8" />
           <path
-            d="M90 210v-56h56M494 154h56v56M550 590v56h-56M146 646H90v-56"
-            stroke="white"
-            opacity=".9"
-            strokeWidth="5"
+            className={s.sunbeam}
+            d="M227 518H418L1135 1620H445Z"
+            fill="url(#lightPath)"
+            style={{ transform: `skewX(${-14 + progress * 44}deg)` }}
+          />
+          <g stroke="#63374d" opacity=".48" strokeWidth="2">
+            {[-6, -4, -2, 0, 2, 4, 6].map((i) => (
+              <path key={i} d={`M${320 + i * 16} 518l${i * 128} 800`} />
+            ))}
+            {[518, 537, 562, 597, 649, 723, 834, 1020].map((y) => (
+              <path key={y} d={`M-300 ${y}h1240`} />
+            ))}
+          </g>
+          <House near={false} lit={false} />
+          <House near lit={false} />
+          <g transform="translate(640 0) scale(-1 1)">
+            <House near={false} lit />
+            <House near lit />
+            <g clipPath="url(#lit-facades)">
+              <path
+                d="M0 -660H220V155L0 576Z"
+                fill="#592d50"
+                opacity=".57"
+                className={s.wallShadow}
+                style={{ transform: `translateY(${progress * 114}px)` }}
+              />
+            </g>
+          </g>
+          <path
+            d="M-100 -500H0V740H-100ZM640 -500H740V740H640Z"
+            fill="#432b45"
+          />
+          <path
+            d="M115 682l48 32 31 51 -76 -44Z M425 553l48 73 87 18 -59 -38Z"
+            fill="#542947"
+            opacity=".28"
+          />
+          <path
+            d="M98 11Q321 185 573 45"
+            stroke="#462b42"
+            strokeWidth="3"
             fill="none"
           />
+          <g className={s.laundry}>
+            <path
+              d="M233 88Q266 97 300 102L292 185Q254 184 218 168Z"
+              fill="#ffd7a0"
+            />
+            <path
+              d="M222 151L292 168M221 158L292 175"
+              fill="none"
+              stroke="#dd6c53"
+              strokeWidth="3"
+            />
+            <path
+              d="M322 103L343 104Q352 119 365 103H387L406 131L387 143L379 134L380 172L329 175L330 135L320 145L302 130Z"
+              fill="#ffcc87"
+            />
+          </g>
+          <path
+            d="M241 84l-3 15m55 -6l-2 15m39 -12v14m51 -14v14"
+            stroke="#783844"
+            strokeWidth="4"
+          />
+          <use href="#pot" transform="translate(177 587) scale(.5)" />
+          <use href="#pot" transform="translate(491 609) scale(.61)" />
+          <use href="#pot" transform="translate(70 726) scale(1.05)" />
+          <use href="#pot" transform="translate(595 779) scale(1.16)" />
           <rect
             x="-300"
             y="-600"
             width="1240"
             height="2300"
-            fill="#fff9dc"
-            opacity="0"
-            className={s.flash}
+            fill="#431249"
+            className={s.dimming}
+            style={{ opacity: solved ? 0 : progress * 0.13 }}
           />
         </g>
-      )}
+        {solved && (
+          <g className={s.nightSky}>
+            <path d="M-20 -900H660V1700H-20Z" fill="#161c4d" opacity=".11" />
+            <g className={s.windowLight} fill="#ffc16b">
+              <path d={litWindow(64, 27)} />
+              <path
+                transform="translate(640 0) scale(-1 1)"
+                d={litWindow(181, 14)}
+              />
+            </g>
+          </g>
+        )}
+        <Lantern />
+      </g>
     </svg>
   )
 }

@@ -211,27 +211,28 @@ export const stops = [
     title: "Ancora una foto",
     file: "tramonto",
     sticker: "romantic_camel",
-    greeting: "Fermaaa! Ferma così… Che figata! Che bella la luce così!",
+    greeting: "Ferma, Fermaaa! La luce è perfettà",
     followUp: {
       title: "Dobbiamo sbrigarci!",
       sticker: "worried_camel",
       story: "C’è poco tempo per scattare le ultime foto!",
     },
     story:
-      "A volte sono un po’ pesante con tutte le mie foto, ma con questa luce sei bellissima.",
+      "Ormai la nostra momoavventura sta finendo ma con questa luce sei veramente bellissima.",
     intro:
-      "Mi sono girato un secondo per prendere la macchina fotografica e il punto dove ti avevo chiesto di fermarti è già all’ombra. Giuro che un attimo fa lì c’era il sole!",
+      "Come sempre faccio tantissime foto ma le più belline vengono sempre alla fine!",
     rules: (
       <>
         <p>
-          Ho segnato i punti della calle da cui vorrei farti una foto. In alcuni
-          lo sfondo è più bello, in altri ci mettiamo meno ad arrivare. E più il
-          sole scende, più mi piace la luce. Finché non sparisce dietro un
-          palazzo…
+          Abbiamo poco tempo e mi serve un tuo aiuto per scegliere dove fare
+          le ultime foto... Qui attorno ci sonon un sacco di poscini carini, 
+          solo che se ci fermiamo anche nei più brutti va a fine che ci toccherà
+          saltarne alcuni belli per fare in tempo a prendere il treno!
         </p>
         <h2>Una questione di luce</h2>
         <p>
-          Immagina la calle come una linea, con il sole a sinistra. Scegli{" "}
+          I palazzi e i punti in cui possiamo scattare si trovano tutti sulla
+          stessa linea. Il sole è a sinistra. Scegli{" "}
           <b>un punto p</b> e <b>un minuto intero t tra 0 e 60</b>, estremi
           inclusi. Possiamo aspettare quanto vogliamo, ma al momento dello
           scatto dobbiamo essere pronti e ancora al sole.

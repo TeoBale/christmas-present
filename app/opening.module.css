@@ -490,7 +490,14 @@
   gap: 8px;
   padding: 8px 12px;
   font-weight: 600;
-  animation: arrive 0.5s 2s backwards;
+  transition:
+    visibility 0s 3.75s,
+    opacity 0.5s 3.75s;
+}
+.replay:disabled {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
 }
 .replay:hover {
   text-decoration: underline;
@@ -498,6 +505,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .replay {
-    animation: none;
+    transition: none;
   }
 }

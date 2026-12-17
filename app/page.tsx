@@ -258,16 +258,18 @@ function Trip() {
                 <Opening key={scene} scene={opening[index]} />
               )}
             </div>
-            {last ? (
+            {(scene === "dinner" || last) && (
               <button
                 key="replay"
                 type="button"
                 className={styles.replay}
+                disabled={!last}
                 onClick={advance}
               >
                 <RotateCcw size={16} /> Rivedi
               </button>
-            ) : (
+            )}
+            {!last && (
               <button
                 ref={control}
                 type="button"

@@ -142,9 +142,9 @@ function Timeline({ scene }: { scene: string }) {
   )
 }
 
-function Dinner() {
+function Dinner({ revealed }: { revealed: boolean }) {
   return (
-    <section className={s.dinner}>
+    <section className={s.dinner} inert={revealed}>
       <Image
         src="/stickers/camel_gentleman.avif"
         alt="Momo in giacca e cravatta"
@@ -163,9 +163,9 @@ function Dinner() {
   )
 }
 
-function Photos() {
+function Photos({ revealed }: { revealed: boolean }) {
   return (
-    <section className={s.photos}>
+    <section className={s.photos} inert={!revealed}>
       <h1>
         Comunque, non volevo mica <em>riciclare</em> il regalo dell’anno scorso!
       </h1>
@@ -208,7 +208,14 @@ function Photos() {
 }
 
 export function Ending({ scene }: { scene: string }) {
-  if (scene === "dinner") return <Dinner />
-  if (scene === "photos") return <Photos />
-  return <Timeline scene={scene} />
+  const revealed = scene === "photos"
+  if (scene !== "dinner" && !revealed) return <Timeline scene={scene} />
+
+  // Keep the covers loaded and let Momo leave before the photos come in.
+  return (
+    <div className={s.gift}>
+      <Dinner revealed={revealed} />
+      <Photos revealed={revealed} />
+    </div>
+  )
 }

@@ -1,59 +1,66 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
-import "./globals.css";
-import { SceneProvider } from "@/context/scene-context";
-import { headers } from "next/headers";
-import { MobileBlocker } from "@/components/mobile-blocker";
-import "katex/dist/katex.min.css";
+import { Caveat, Fraunces, Geist_Mono, Inter } from "next/font/google"
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'});
+import "./globals.css"
+import { ThemeProvider } from "@/components/theme-provider"
+import { cn } from "@/lib/utils"
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const handwriting = Caveat({
   subsets: ["latin"],
-});
+  weight: "700",
+  variable: "--font-handwriting",
+})
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
+
+const fontMono = Geist_Mono({
   subsets: ["latin"],
-});
+  variable: "--font-mono",
+})
 
-export const metadata: Metadata = {
-  title: "Little gift",
-  description: "Made with love by TeoBale",
-  openGraph: {
-    images: ["/og-image.jpg"],
-  },
-};
-
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: React.ReactNode
 }>) {
-  const headersList = await headers();
-  const userAgent = headersList.get("user-agent") || "";
-  const isMobile = /android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent);
-
-  if (isMobile) {
-    return (
-      <html lang="en" className={inter.variable}>
-        <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-black`}>
-          <MobileBlocker />
-        </body>
-      </html>
-    );
-  }
-
   return (
-    <html lang="en" className={inter.variable}>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <SceneProvider>
-            {children}
-        </SceneProvider>
+    <html
+      lang="it"
+      suppressHydrationWarning
+      className={cn(
+        "antialiased",
+        fontMono.variable,
+        "font-sans",
+        inter.variable,
+        display.variable,
+        handwriting.variable
+      )}
+    >
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
-  );
+  )
+}
+
+const display = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-display",
+  weight: "600",
+})
+
+const title = "Buon Natale, Pythonik!"
+const description = "Un regalo da Momo, da aprire sul computer."
+const domain =
+  process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL
+const siteUrl =
+  process.env.SITE_URL ??
+  (domain
+    ? `https://${domain}`
+    : `http://localhost:${process.env.PORT ?? 3000}`)
+
+export const metadata = {
+  metadataBase: new URL(siteUrl),
+  title,
+  description,
+  openGraph: { title, description, type: "website", locale: "it_IT" },
 }

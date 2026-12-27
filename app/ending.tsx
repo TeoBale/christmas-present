@@ -5,8 +5,7 @@ import ticket from "@/assets/ticket.jpg"
 import { albums, memories } from "./memories"
 import s from "./ending.module.css"
 
-const pageNames = memories.map((_, i) => "memories-" + i)
-export const endingScenes = [...pageNames, "ticket", "dinner", "photos"]
+import { pageNames } from "@/lib/screens"
 
 function pegPosition(index: number, count: number) {
   const x = 0.5 + (index - (count - 1) / 2) * Math.min(0.33, 0.94 / count)

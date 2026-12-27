@@ -7,9 +7,12 @@ import {
   Monitor,
   RotateCcw,
 } from "lucide-react"
+import { useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
-import { Ending, endingScenes } from "./ending"
-import { Opening, opening } from "./opening"
+import { Ending } from "./ending"
+import { Opening } from "./opening"
+import { opening, endingScenes } from "@/lib/screens"
+import { visitorId } from "@/lib/visitor"
 import { City } from "./city"
 import { Ornaments } from "./decorations"
 import { Problem, Story } from "./trip"
@@ -90,12 +93,12 @@ function Trip() {
   const [{ index, solving, note, followUp, shot }, setPosition] =
     useState(readPosition)
   const [canAdvance, setCanAdvance] = useState(false)
-  const [showDebug, setShowDebug] = useState(
-    process.env.NODE_ENV === "development"
-  )
+  const searchParams = useSearchParams()
+  const [debugOverride, setDebugOverride] = useState<boolean>()
+  const showDebug = debugOverride ?? searchParams.has("debug")
 
   useEffect(() => {
-    window.momoDebug = (enabled = true) => setShowDebug(Boolean(enabled))
+    window.momoDebug = (enabled = true) => setDebugOverride(Boolean(enabled))
     return () => {
       delete window.momoDebug
     }
@@ -113,6 +116,30 @@ function Trip() {
   const night = scene === "tramonto" && !!note
   const last = scene === "photos"
   const readingTimeMs = night ? 6000 : 3000
+  const screen = scene + (solving ? "-problem" : note ? "-closing" : followUp ? "-follow" : "")
+
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 767px), (pointer: coarse), (hover: none)")
+    let sent = false
+    function record() {
+      if (sent || mobile.matches || document.visibilityState !== "visible") return
+      sent = true
+      void fetch("/api/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ visitor: visitorId(), screen }),
+        keepalive: true,
+      }).catch(() => {})
+    }
+    record()
+    mobile.addEventListener("change", record)
+    document.addEventListener("visibilitychange", record)
+    return () => {
+      mobile.removeEventListener("change", record)
+      document.removeEventListener("visibilitychange", record)
+    }
+  }, [screen])
+
   function navigate(
     next: number,
     { problem = false, result = "", followUp = false, shot = 36 } = {}

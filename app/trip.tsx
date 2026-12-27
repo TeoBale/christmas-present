@@ -1,3 +1,4 @@
+import { visitorId } from "@/lib/visitor"
 import Image from "next/image"
 import { useState, type FormEvent } from "react"
 import { ExternalLink, CornerDownLeft } from "lucide-react"
@@ -74,7 +75,7 @@ export function Problem({
       const response = await fetch("/api/check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ step, answer }),
+        body: JSON.stringify({ step, answer, visitor: visitorId() }),
       })
       if (!response.ok) throw Error()
       const result = await response.json()

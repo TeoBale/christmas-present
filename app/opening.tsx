@@ -2,13 +2,7 @@ import Image from "next/image"
 import { Confetti } from "./decorations"
 import styles from "./opening.module.css"
 
-export const opening = [
-  "gift",
-  "tradition",
-  "party",
-  "worry",
-  "promise",
-] as const
+import { opening } from "@/lib/screens"
 
 const art = {
   gift: ["/gift.svg", "Il pacchetto dell’anno scorso"],

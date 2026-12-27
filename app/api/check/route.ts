@@ -1,3 +1,5 @@
+import { challenges } from "@/lib/screens"
+import { recordProgress } from "@/lib/progress"
 import solutions from "./solutions.json"
 
 export async function POST(request: Request) {
@@ -17,6 +19,7 @@ export async function POST(request: Request) {
         solution.answer.toLowerCase()
       : /^\d{1,12}$/.test(answer) && Number(answer) === solution.answer
   if (!correct) return Response.json({ correct: false })
+  recordProgress(data.visitor, "solved", challenges[data.step])
   let note = ""
   if (solution.route) note = "Il nostro giro · " + solution.route.join(" → ")
   else if (solution.courses)

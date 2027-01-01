@@ -116,13 +116,18 @@ function Trip() {
   const night = scene === "tramonto" && !!note
   const last = scene === "photos"
   const readingTimeMs = night ? 6000 : 3000
-  const screen = scene + (solving ? "-problem" : note ? "-closing" : followUp ? "-follow" : "")
+  const screen =
+    scene +
+    (solving ? "-problem" : note ? "-closing" : followUp ? "-follow" : "")
 
   useEffect(() => {
-    const mobile = window.matchMedia("(max-width: 767px), (pointer: coarse), (hover: none)")
+    const mobile = window.matchMedia(
+      "(max-width: 767px), (pointer: coarse), (hover: none)"
+    )
     let sent = false
     function record() {
-      if (sent || mobile.matches || document.visibilityState !== "visible") return
+      if (sent || mobile.matches || document.visibilityState !== "visible")
+        return
       sent = true
       void fetch("/api/progress", {
         method: "POST",

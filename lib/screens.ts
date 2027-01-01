@@ -1,11 +1,17 @@
 import { memories } from "@/app/memories"
 
-export const opening = ["gift", "tradition", "party", "worry", "promise"] as const
+export const opening = [
+  "gift",
+  "tradition",
+  "party",
+  "worry",
+  "promise",
+] as const
 export const pageNames = memories.map((_, i) => "memories-" + i)
 export const endingScenes = [...pageNames, "ticket", "dinner", "photos"]
 export const challenges = ["mattina", "pranzo", "tramonto"] as const
 
-export const screens: Record<string,string> = {
+export const screens: Record<string, string> = {
   gift: "Il pacchetto",
   tradition: "La tradizione",
   party: "Benvenuta nella Momoavventura",
@@ -23,7 +29,7 @@ export const screens: Record<string,string> = {
   "tramonto-follow": "Dobbiamo sbrigarci!",
   "tramonto-problem": "Prova · Lo scatto",
   "tramonto-closing": "Buonanotte",
-  ...Object.fromEntries(pageNames.map((id,i)=>[id, "Ricordi · "+(i+1)])),
+  ...Object.fromEntries(pageNames.map((id, i) => [id, "Ricordi · " + (i + 1)])),
   ticket: "Il biglietto",
   dinner: "La cena",
   photos: "Le foto",
